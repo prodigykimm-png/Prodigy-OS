@@ -57,10 +57,14 @@ export function validateCard(text, fileName = "") {
   try { fm = Bun.YAML.parse(raw) ?? {}; } catch (e) { errors.push(`YAML을 읽을 수 없음(Obsidian 저장 실패): ${String(e.message).slice(0, 80)}`); return { errors, warnings }; }
   if (fm.type !== "auction_case") errors.push(`type이 auction_case가 아님: ${fm.type ?? "(없음)"}`);
   if (!STATUS.includes(fm.status)) errors.push(`status가 ${STATUS.join("·")} 중 하나가 아님: ${fm.status ?? "(없음)"}`);
+  // 공매 카드: 법원이 아니라 온비드 물건관리번호(예: 2024-04393-017)를 쓴다. 법원 결과 조회 대상이 아니다.
+  const onbid = String(fm.court ?? "").trim() === "온비드";
   const cn = String(fm.case_number ?? "").trim(), m = cn.match(CASE_RE);
-  if (!m) errors.push(`case_number 형식 아님(예: 2025타경12345, 여러 물건 2025타경12345(2)): ${cn || "(없음)"}`);
+  if (onbid) { if (!/^\d{4}-\d{3,6}-\d{3,6}$/.test(cn)) errors.push(`공매 case_number 형식 아님(예: 2024-04393-017): ${cn || "(없음)"}`); }
+  else if (!m) errors.push(`case_number 형식 아님(예: 2025타경12345, 여러 물건 2025타경12345(2)): ${cn || "(없음)"}`);
   else if (m[3] && !new RegExp("^\\d{4}타경\\d+\\(\\d+\\)$").test(cn)) warnings.push(`case_number 물건번호는 괄호로: ${m[1]}타경${m[2]}(${m[3]})`);
-  if (empty(fm.court)) errors.push("court 비어 있음(법원 결과 조회에서 빠짐)");
+  if (onbid) { /* 법원 목록 검사 대상이 아님 */ }
+  else if (empty(fm.court)) errors.push("court 비어 있음(법원 결과 조회에서 빠짐)");
   else if (!courtKnown(fm.court)) errors.push(`court를 법원경매정보 법원 목록에서 못 찾음: ${fm.court} (예: 부산지방법원, 부산동부지원, 성남지원)`);
   else if (courtLabel(fm.court) !== String(fm.court).trim()) warnings.push(`court는 법원경매정보 표기로: ${fm.court} → ${courtLabel(fm.court)} (--fix)`);
   const dt = fm.auction_datetime instanceof Date ? fm.auction_datetime.toISOString() : String(fm.auction_datetime ?? "");

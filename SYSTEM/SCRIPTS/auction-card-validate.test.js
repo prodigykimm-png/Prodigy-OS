@@ -10,6 +10,12 @@ test("a canonical card has no errors or warnings", () => {
   expect(validateCard(card(), "부산-2025타경4991.md")).toEqual({ errors: [], warnings: [] });
 });
 
+test("an onbid card uses its item number instead of a court case number", () => {
+  expect(validateCard(card({ case_number: "2024-04393-017", court: "온비드" }), "서울-2024-04393-017.md").errors).toEqual([]);
+  expect(validateCard(card({ case_number: "2025타경4991", court: "온비드" }), "x.md").errors.length).toBe(1);
+  expect(validateCard(card({ case_number: "2024-04393-017" }), "x.md").errors.length).toBe(1);
+});
+
 test("defects that break saving, the app, court checks or alerts are errors", () => {
   const broken = "---\ntype: auction_case\nrecommend_sources: \"- https://a, b\"\n  - https://a\n---\n";
   expect(validateCard(broken).errors[0]).toContain("YAML을 읽을 수 없음");
