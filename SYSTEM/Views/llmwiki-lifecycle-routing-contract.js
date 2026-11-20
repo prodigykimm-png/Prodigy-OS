@@ -11,8 +11,6 @@
     people: Object.freeze(["core_interaction", "memo"]),
     project: Object.freeze(["progress_note", "review_lesson", "related_knowledge"]),
     venue: Object.freeze(["memo", "related_knowledge"]),
-    auction: Object.freeze(["auction_note", "review_lesson", "related_knowledge"]),
-    region: Object.freeze(["direct_experience", "research_reference", "briefing_memo", "related_knowledge"]),
   });
   const ID = /^[a-z][a-z0-9_-]{2,127}$/u;
 

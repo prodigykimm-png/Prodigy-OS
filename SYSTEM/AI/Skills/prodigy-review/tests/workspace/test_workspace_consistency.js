@@ -25,12 +25,10 @@ class Element {
 function textOf(node) { return [node.text, ...node.children.flatMap(textOf)].filter(Boolean).join(" "); }
 
 const CANONICAL_WORKSPACE_IDS = Object.freeze([
-  "home", "auction", "region", "reading", "workout", "project", "knowledge", "personal", "journal",
+  "home", "reading", "workout", "project", "knowledge", "personal", "journal",
 ]);
 const APP_SHELL_HUBS = Object.freeze([
   { path: "HUB/00 Home.md", workspaceId: "home", title: "홈" },
-  { path: "HUB/10 Auction.md", workspaceId: "auction", title: "경매" },
-  { path: "HUB/15 Region.md", workspaceId: "region", title: "지역 비교" },
   { path: "HUB/30 Workout.md", workspaceId: "workout", title: "운동" },
   { path: "HUB/20 Reading.md", workspaceId: "reading", title: "독서" },
   { path: "HUB/40 Project.md", workspaceId: "project", title: "프로젝트" },
@@ -41,8 +39,6 @@ const APP_SHELL_HUBS = Object.freeze([
 
 const CANONICAL_HUB_TITLES = Object.freeze({
   home: "홈",
-  auction: "경매",
-  region: "지역 비교",
   reading: "독서",
   workout: "운동",
   project: "프로젝트",
@@ -68,7 +64,7 @@ function registryExpectedMappings(workspaceRegistry) {
   assert.deepEqual(
     [...contextIds].sort(),
     [...CANONICAL_WORKSPACE_IDS].sort(),
-    "registry must expose exactly the nine canonical AI context workspaces",
+    "registry must expose exactly the seven canonical AI context workspaces",
   );
   return CANONICAL_WORKSPACE_IDS.map((id) => {
     const record = workspaceRegistry.find(id);
@@ -81,7 +77,7 @@ function registryExpectedMappings(workspaceRegistry) {
 
 function assertAppShellAdoption(relativePath, workspaceId, title) {
   const source = fs.readFileSync(path.join(ROOT, relativePath), "utf8");
-  const dependencySource = workspaceId === "region" ? source : workspaceManifests.get(workspaceId).required.join("\n");
+  const dependencySource = workspaceManifests.get(workspaceId).required.join("\n");
   const loaderOrder = [
     "SYSTEM/Views/design-tokens.js",
     "SYSTEM/Views/workspace-registry.js",
@@ -100,28 +96,28 @@ function assertAppShellAdoption(relativePath, workspaceId, title) {
 }
 
 function assertIdentityDriftIsMachineReadable(expectedMappings, registryEntries) {
-  const regionExpected = expectedMappings.find((mapping) => mapping.id === "region");
-  assert.ok(regionExpected, "region must be part of the registry-derived expectation set");
+  const journalExpected = expectedMappings.find((mapping) => mapping.id === "journal");
+  assert.ok(journalExpected, "journal must be part of the registry-derived expectation set");
   const prefix = [
-    'window.__prodigyMeasurementEntry = { workspaceId: "region" };',
-    'const mountExample = \'ProdigyWorkspaceNavigation.mount(fake, { workspaceId: "auction" })\';',
+    'window.__prodigyMeasurementEntry = { workspaceId: "journal" };',
+    'const mountExample = \'ProdigyWorkspaceNavigation.mount(fake, { workspaceId: "workout" })\';',
     ""
   ].join("\n");
-  const mount = (id) => `window.ProdigyWorkspaceNavigation.mount(this.container, {\n  app,\n  workspaceId: ${id},\n  context: { action: () => callWithBalancedParens(")") },\n  title: "지역 비교"\n});`;
+  const mount = (id) => `window.ProdigyWorkspaceNavigation.mount(this.container, {\n  app,\n  workspaceId: ${id},\n  context: { action: () => callWithBalancedParens(")") },\n  title: "저널"\n});`;
   const cases = [
-    { label: "Region mounting Auction", source: prefix + mount('"auction"'), reason: "mounted_workspace_mismatch", mountedId: "auction" },
-    { label: "duplicate same-ID mounts", source: prefix + mount('"region"') + "\n" + mount('"region"'), reason: "mount_count_mismatch" },
-    { label: "duplicate different mounts", source: prefix + mount('"region"') + "\n" + mount('"auction"'), reason: "mount_count_mismatch" },
+    { label: "Journal mounting Workout", source: prefix + mount('"workout"'), reason: "mounted_workspace_mismatch", mountedId: "workout" },
+    { label: "duplicate same-ID mounts", source: prefix + mount('"journal"') + "\n" + mount('"journal"'), reason: "mount_count_mismatch" },
+    { label: "duplicate different mounts", source: prefix + mount('"journal"') + "\n" + mount('"workout"'), reason: "mount_count_mismatch" },
     { label: "missing mount", source: prefix + "await loadReadOnlyModule('SYSTEM/Views/workspace-navigation.js');", reason: "mount_count_mismatch" },
-    { label: "missing workspaceId", source: prefix + 'window.ProdigyWorkspaceNavigation.mount(this.container, { app, title: "지역 비교" });', reason: "mount_workspace_id_unreadable" },
+    { label: "missing workspaceId", source: prefix + 'window.ProdigyWorkspaceNavigation.mount(this.container, { app, title: "저널" });', reason: "mount_workspace_id_unreadable" },
     { label: "empty workspaceId", source: prefix + mount('""'), reason: "mount_workspace_id_unreadable" },
-    { label: "malformed workspaceId", source: prefix + mount('"Region!"'), reason: "mount_workspace_id_unreadable" },
+    { label: "malformed workspaceId", source: prefix + mount('"Journal!"'), reason: "mount_workspace_id_unreadable" },
     { label: "unknown route", source: prefix + mount('"unknown"'), reason: "unknown_workspace_route" },
   ];
   cases.forEach((testCase) => {
     const result = validateHubWorkspaceIdentity({
-      hubPath: regionExpected.hub,
-      expectedId: regionExpected.id,
+      hubPath: journalExpected.hub,
+      expectedId: journalExpected.id,
       source: testCase.source,
       registryEntries,
     });
@@ -133,24 +129,24 @@ function assertIdentityDriftIsMachineReadable(expectedMappings, registryEntries)
 
   const callWithOptions = (options) => `window.ProdigyWorkspaceNavigation.mount(this.container, ${options});`;
   const overrideCases = [
-    '{ workspaceId: "region", workspaceId: "auction" }',
-    '{ workspaceId: "region", "workspaceId": "auction" }',
-    '{ workspaceId: "region", ["workspaceId"]: "auction" }',
-    '{ ["workspaceId"]: "region" }',
-    '{ workspaceId: "region", "workspace\\u0049d": "auction" }',
-    '{ workspaceId: "region", [identityKey]: "auction" }',
-    '{ ...defaults, workspaceId: "region" }',
-    '{ workspaceId: "region", ...overrides }',
-    'enabled && { workspaceId: "region" }',
-    '{ workspaceId: "region" } || { workspaceId: "auction" }',
-    'enabled ? { workspaceId: "region" } : { workspaceId: "auction" }',
-    '{ get workspaceId() { return "auction"; }, workspaceId: "region" }',
-    '{ workspaceId() { return "auction"; }, workspaceId: "region" }',
+    '{ workspaceId: "journal", workspaceId: "workout" }',
+    '{ workspaceId: "journal", "workspaceId": "workout" }',
+    '{ workspaceId: "journal", ["workspaceId"]: "workout" }',
+    '{ ["workspaceId"]: "journal" }',
+    '{ workspaceId: "journal", "workspace\\u0049d": "workout" }',
+    '{ workspaceId: "journal", [identityKey]: "workout" }',
+    '{ ...defaults, workspaceId: "journal" }',
+    '{ workspaceId: "journal", ...overrides }',
+    'enabled && { workspaceId: "journal" }',
+    '{ workspaceId: "journal" } || { workspaceId: "workout" }',
+    'enabled ? { workspaceId: "journal" } : { workspaceId: "workout" }',
+    '{ get workspaceId() { return "workout"; }, workspaceId: "journal" }',
+    '{ workspaceId() { return "workout"; }, workspaceId: "journal" }',
   ];
   overrideCases.forEach((options, index) => {
     const result = validateHubWorkspaceIdentity({
-      hubPath: regionExpected.hub,
-      expectedId: regionExpected.id,
+      hubPath: journalExpected.hub,
+      expectedId: journalExpected.id,
       source: prefix + callWithOptions(options),
       registryEntries,
     });
@@ -160,49 +156,49 @@ function assertIdentityDriftIsMachineReadable(expectedMappings, registryEntries)
   });
 
   [
-    '{ "workspaceId": "region" }',
-    '{ workspaceId: "\\x72egion" }',
-    '{ workspaceId: "\\u0072egion" }',
-    '{ workspaceId: "\\u{72}egion" }',
-    '{ workspaceId: "r\\egion" }',
-    "{ 'workspaceId': '\\x72\\u0065\\u{67}ion' }",
+    '{ "workspaceId": "journal" }',
+    '{ workspaceId: "\\x6aournal" }',
+    '{ workspaceId: "\\u006aournal" }',
+    '{ workspaceId: "\\u{6a}ournal" }',
+    '{ workspaceId: "j\\ournal" }',
+    "{ 'workspaceId': '\\x6a\\u006f\\u{75}rnal' }",
   ].forEach((options) => {
     const result = validateHubWorkspaceIdentity({
-      hubPath: regionExpected.hub,
-      expectedId: regionExpected.id,
+      hubPath: journalExpected.hub,
+      expectedId: journalExpected.id,
       source: prefix + callWithOptions(options),
       registryEntries,
     });
     assert.equal(result.ok, true, `static escaped canonical identity must pass: ${options}`);
-    assert.equal(result.mountedId, "region");
+    assert.equal(result.mountedId, "journal");
   });
 
-  const registryDrift = registryEntries.map((entry) => entry.id === "region" ? { id: entry.id, path: "HUB/10 Auction.md" } : entry);
+  const registryDrift = registryEntries.map((entry) => entry.id === "journal" ? { id: entry.id, path: "HUB/30 Workout.md" } : entry);
   const disagreement = validateHubWorkspaceIdentity({
-    hubPath: regionExpected.hub,
-    expectedId: regionExpected.id,
-    source: prefix + mount('"region"'),
+    hubPath: journalExpected.hub,
+    expectedId: journalExpected.id,
+    source: prefix + mount('"journal"'),
     registryEntries: registryDrift,
   });
   assert.equal(disagreement.reason, "registry_map_disagreement");
   assert.equal(disagreement.code, WORKSPACE_IDENTITY_MISMATCH);
 
   const valid = validateHubWorkspaceIdentity({
-    hubPath: regionExpected.hub,
-    expectedId: regionExpected.id,
-    source: prefix + mount('"region"'),
+    hubPath: journalExpected.hub,
+    expectedId: journalExpected.id,
+    source: prefix + mount('"journal"'),
     registryEntries,
   });
   assert.equal(valid.ok, true, JSON.stringify(valid));
   assert.equal(valid.mounts.length, 1, "the parser returns the one actual mount record");
-  assert.equal(valid.mountedId, "region", "measurement metadata preceding the mount is ignored");
+  assert.equal(valid.mountedId, "journal", "measurement metadata preceding the mount is ignored");
 }
 
 function assertWorkspaceIdentityConsistency() {
   const workspaceRegistry = require(path.join(ROOT, "SYSTEM/Views/workspace-registry.js"));
   const expectedMappings = registryExpectedMappings(workspaceRegistry);
   const registryEntries = workspaceRegistry.routeTable().map(({ id, path: routePath }) => ({ id, path: routePath }));
-  assert.equal(expectedMappings.length, 9, "registry must yield exactly nine canonical workspace expectations");
+  assert.equal(expectedMappings.length, 7, "registry must yield exactly seven canonical workspace expectations");
 
   const mappings = expectedMappings.map((expected) => {
     const source = fs.readFileSync(path.join(ROOT, expected.hub), "utf8");
@@ -215,9 +211,9 @@ function assertWorkspaceIdentityConsistency() {
     return { hub: path.basename(expected.hub), mounted_id: result.mountedId, registry_id: expected.id };
   });
 
-  assert.equal(mappings.length, 9, "exactly nine Hub mounts must be independently parsed and verified");
+  assert.equal(mappings.length, 7, "exactly seven Hub mounts must be independently parsed and verified");
   const mountedIds = mappings.map((mapping) => mapping.mounted_id);
-  assert.equal(new Set(mountedIds).size, 9, `the nine mounted workspace ids must be unique (${WORKSPACE_IDENTITY_MISMATCH})`);
+  assert.equal(new Set(mountedIds).size, 7, `the seven mounted workspace ids must be unique (${WORKSPACE_IDENTITY_MISMATCH})`);
   assert.deepEqual(
     [...mountedIds].sort(),
     [...expectedMappings.map((expected) => expected.id)].sort(),
@@ -229,24 +225,17 @@ function assertWorkspaceIdentityConsistency() {
 
   assertIdentityDriftIsMachineReadable(expectedMappings, registryEntries);
 
-  const regionEntry = workspaceRegistry.find("region");
-  assert.ok(regionEntry, "Registry must contain region workspace for AI context");
-  assert.equal(regionEntry.launcher, false, "Region must not appear in launcher");
-  assert.equal(regionEntry.dock, false, "Region must not appear in dock");
-  const regionVisibility = {
-    context: workspaceRegistry.contextWorkspaceIds().includes("region"),
-    launcher: regionEntry.launcher === true,
-    dock: regionEntry.dock === true,
-  };
-  assert.deepEqual(regionVisibility, { context: true, launcher: false, dock: false }, "Region stays an AI context workspace only");
+  for (const retired of ["auction", "region"]) {
+    assert.equal(workspaceRegistry.find(retired), null, `retired workspace "${retired}" must not stay routable`);
+  }
 
-  return { mappings, regionVisibility, expectedMappings };
+  return { mappings, expectedMappings };
 }
 
-function writeIdentityReceipt({ mappings, regionVisibility }) {
-  assert.equal(mappings.length, 9, "receipt must carry exactly nine verified mappings");
-  assert.equal(new Set(mappings.map((mapping) => mapping.mounted_id)).size, 9, "receipt mappings must carry nine unique ids");
-  const receipt = { status: "pass", mappings, region_visibility: regionVisibility };
+function writeIdentityReceipt({ mappings }) {
+  assert.equal(mappings.length, 7, "receipt must carry exactly seven verified mappings");
+  assert.equal(new Set(mappings.map((mapping) => mapping.mounted_id)).size, 7, "receipt mappings must carry seven unique ids");
+  const receipt = { status: "pass", mappings };
   const target = path.join(ROOT, EVIDENCE_RELATIVE_PATH);
   if (!fs.existsSync(path.join(ROOT, ".omo"))) return null;
   try {
@@ -286,7 +275,7 @@ async function main() {
   );
   const workspaceRegistry = require(path.join(ROOT, "SYSTEM/Views/workspace-registry.js"));
   assert.equal(mountedShell.switcher.children.length, workspaceRegistry.items().length);
-  assert.match(textOf(shellContainer), /경매/);
+  assert.match(textOf(shellContainer), /독서/);
   for (const item of workspaceRegistry.items()) assert.equal(textOf(shellContainer).includes(item.icon), false);
   let openedPath = "";
   const switcherHost = new Element();
@@ -358,7 +347,7 @@ async function main() {
   assert.match(personal, /사람/);
   const journalHub = fs.readFileSync(path.join(ROOT, "HUB/70 Journal.md"), "utf8");
   assert.ok(workspaceManifests.get("journal").required.includes("SYSTEM/Views/journal-view.js"));
-  for (const workspaceId of ["home", "auction", "project", "knowledge", "reading", "journal"]) {
+  for (const workspaceId of ["home", "project", "knowledge", "reading", "journal"]) {
     const required = workspaceManifests.get(workspaceId).required;
     const hashIndex = required.indexOf("SYSTEM/Views/llmwiki-hash.js");
     const clientIndex = required.indexOf("SYSTEM/Views/prodigy-ai-client.js");
@@ -389,21 +378,16 @@ async function main() {
   const allRegistryIds = workspaceRegistry.contextWorkspaceIds();
   const canonicalHubIds = APP_SHELL_HUBS.map((hub) => hub.workspaceId);
   const uniqueCanonicalIds = [...new Set(canonicalHubIds)];
-  assert.equal(uniqueCanonicalIds.length, 9, "9 unique canonical Hub workspaceIds");
+  assert.equal(uniqueCanonicalIds.length, 7, "7 unique canonical Hub workspaceIds");
   for (const hubId of uniqueCanonicalIds) {
     assert.ok(allRegistryIds.includes(hubId), `Hub workspaceId "${hubId}" must exist in workspace registry`);
   }
   const launcherIds = workspaceRegistry.launcherItems().map((item) => item.id);
-  assert.ok(!launcherIds.includes("region"), "Region must not appear in launcher");
-  const regionItem = workspaceRegistry.find("region");
-  assert.ok(regionItem !== null, "Region must exist in registry");
-  assert.equal(regionItem.launcher, false, "Region launcher flag must be false");
-  assert.equal(regionItem.dock, false, "Region dock flag must be false");
   const homeItem = workspaceRegistry.find("home");
   assert.ok(homeItem !== null, "Home must exist in registry");
   assert.equal(homeItem.launcher, false, "Home launcher flag must be false");
   assert.equal(homeItem.dock, false, "Home dock flag must be false");
-  assert.equal(launcherIds.length, 5, "Exactly 5 workspaces in launcher (excluding non-launcher contexts)");
+  assert.equal(launcherIds.length, 4, "Exactly 4 workspaces in launcher (excluding non-launcher contexts)");
 
 
   const receiptPath = writeIdentityReceipt(identity);

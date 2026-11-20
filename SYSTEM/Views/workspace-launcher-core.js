@@ -27,12 +27,6 @@
 
   const WORKSPACE_CONFIG = Object.freeze([
     Object.freeze({
-      id: "auction",
-      name: "경매",
-      actionVerb: "계속",
-      emptyActionVerb: "둘러보기"
-    }),
-    Object.freeze({
       id: "workout",
       name: "운동",
       actionVerb: "시작",
@@ -106,89 +100,6 @@
       || (item.file && (item.file.name || item.file.basename))
       || ""
     ).replace(/\.md$/i, "");
-  }
-
-  function scoreAuction(item, lifecycleResult) {
-    let score = 0;
-    const status = clean(item.status);
-    const life = lifecycleResult && lifecycleResult.state;
-    const hasNext = hasValue(item.next_action);
-
-    // Primary: clear next_action beats bare "today bid" and bare missing-action noise
-    if (hasNext) score += 1000;
-    else score += 200;
-
-    // Lifecycle is second-order (needs_review can outrank healthy + action text weakly)
-    if (life === "needs_review") score += 180;
-    else if (life === "needs_action") score += 120;
-    else if (life === "stale") score += 80;
-    else if (life === "healthy") score += 20;
-
-    if (status === "bidding") score += 40;
-    else if (status === "reviewing") score += 35;
-    else if (status === "watching") score += 30;
-
-    if (status === "bidding" && !hasValue(item.site_visit_date)) score += 25;
-    if (status === "bidding" && !hasValue(item.expected_bid)) score += 15;
-
-    // Soft signal only — must never dominate next_action
-    if (item.auction_datetime) {
-      const due = String(item.auction_datetime).slice(0, 10);
-      const today = root.MorningContextCore && root.MorningContextCore.getTodayIsoDate
-        ? root.MorningContextCore.getTodayIsoDate()
-        : "";
-      if (due && today && due === today) score += 5;
-    }
-
-    const mtime = Number(item.mtime) || 0;
-    score += Math.min(mtime / 1e13, 5);
-    return score;
-  }
-
-  function pickAuction(pkg) {
-    const list = ((pkg && pkg.context && pkg.context.auctions) || []).filter((a) => {
-      const s = clean(a.status);
-      return ["watching", "bidding", "reviewing"].includes(s);
-    });
-    if (!list.length) {
-      return {
-        empty: true,
-        contextLabel: "활성 경매 없음",
-        detail: "관심·입찰 예정 물건이 없습니다.",
-        actionVerb: "둘러보기"
-      };
-    }
-
-    const ranked = list.map((item) => {
-      let life = null;
-      if (root.ObjectLifecycleCore && root.ObjectLifecycleCore.getLifecycle) {
-        try {
-          life = root.ObjectLifecycleCore.getLifecycle(item, { workspaceKey: "auction" });
-        } catch (_e) {
-          life = null;
-        }
-      }
-      return { item, life, score: scoreAuction(item, life) };
-    }).sort((a, b) => b.score - a.score);
-
-    const best = ranked[0];
-    const item = best.item;
-    const lifeState = best.life && best.life.state ? best.life.state : "";
-    const contextLabel = lifeState && lifeState !== "healthy"
-      ? lifecycleLabel(lifeState)
-      : (hasValue(item.next_action) ? "진행 중" : "다음 행동 필요");
-    const detail = hasValue(item.next_action)
-      ? clean(item.next_action)
-      : (best.life && best.life.reason ? clean(best.life.reason) : "다음 행동을 정하세요");
-
-    return {
-      empty: false,
-      contextLabel,
-      title: objectName(item) || "경매 물건",
-      detail,
-      objectPath: item.path || "",
-      actionVerb: "계속"
-    };
   }
 
   function pickReading(pkg) {
@@ -367,12 +278,6 @@
     const canEvaluate = typeof engine.evaluateObjects === "function";
 
     try {
-      if (workspaceId === "auction") {
-        const states = precomputed
-          ? filterStatesForWorkspace(precomputed, "auction")
-          : (canEvaluate ? engine.evaluateObjects((pkg.context && pkg.context.auctions) || [], ctx) : []);
-        return engine.buildWorkspaceSummary(states, "auction", ctx);
-      }
       if (workspaceId === "reading") {
         const states = precomputed
           ? filterStatesForWorkspace(precomputed, "reading")
@@ -414,7 +319,6 @@
     }
 
     const legacyPicks = {
-      auction: () => pickAuction(pkg),
       workout: () => pickWorkout(opts.workoutSnapshot),
       reading: () => pickReading(pkg),
       project: () => pickProject(pkg),
@@ -513,7 +417,6 @@
     workspaceDefinitions,
     buildLauncherCards,
     loadWorkoutSnapshot,
-    pickAuction,
     pickReading,
     pickProject,
     pickPersonal,

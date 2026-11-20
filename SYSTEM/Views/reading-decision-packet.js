@@ -120,13 +120,11 @@
       } finally {
         trigger.disabled = false;
       }
-     const presentation = root.AuctionDecisionPacket;
-     if (presentation && typeof presentation.renderInline === "function") {
+      const presentation = root.DecisionPacketView;
+      if (presentation && typeof presentation.renderInline === "function") {
         presentation.renderInline(slot, {
           app: opts.app,
           packet,
-          includeRegionResource: false,
-          includePriorDecisions: false,
           objectPath: sourcePath,
           objectType: "reading"
         });

@@ -7,7 +7,7 @@ const vm = require("node:vm");
 const { FakeElement, collectText, findByText } = require("./reading_memory_view_fakes.js");
 
 const ROOT = path.resolve(__dirname, "../../../../../..");
-require(path.join(ROOT, "SYSTEM/Views/auction-decision-packet.js"));
+require(path.join(ROOT, "SYSTEM/Views/decision-packet-view.js"));
 const adapter = require(path.join(ROOT, "SYSTEM/Views/reading-decision-packet.js"));
 
 function knowledgeApp(records) {

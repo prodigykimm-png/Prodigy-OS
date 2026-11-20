@@ -628,7 +628,7 @@ test("a session present before loading instruments actual loader evaluation thro
   const loader = loadFreshLoader();
   const measured = [];
   global.__prodigyMeasurementEntry = {
-    workspaceId: "auction",
+    workspaceId: "reading",
     session: { available: true, measureModule(modulePath, operation) { measured.push(modulePath); return operation(); } }
   };
   const app = createApp({ "required.js": "required", "optional.js": "optional" });
@@ -734,7 +734,7 @@ test("same-Hub block replacement reconnects exactly once while a real file chang
     assert.equal(container.isConnected, true);
     assert.equal(mounted.scope.disposed, false);
 
-    activePath = "HUB/10 Auction.md";
+    activePath = "HUB/20 Reading.md";
     container.parentElement = null;
     container.isConnected = false;
     observer.callback([]);
@@ -763,7 +763,7 @@ test("mount closure joins late optional modules and every returned optional call
     getAbstractFileByPath: (modulePath) => ({ path: modulePath }),
     read: (file) => file.path === "measurement.js" ? optionalRead : Promise.resolve("required")
   } };
-  const manifest = { workspaceId: "auction", host: "dataviewjs", required: ["required.js"], optional: ["measurement.js"], renderer: "auction" };
+  const manifest = { workspaceId: "reading", host: "dataviewjs", required: ["required.js"], optional: ["measurement.js"], renderer: "reading" };
   const container = {};
   let rendererRan = false;
   let signalRendererStarted;
@@ -777,9 +777,9 @@ test("mount closure joins late optional modules and every returned optional call
   const mountPromise = loader.mountWorkspace(app, manifest, {
     container,
     evaluate(_source, modulePath) {
-      if (modulePath === "measurement.js") global.__prodigyMeasurementEntry = { workspaceId: "auction", session: { available: true, measureModule(_path, operation) { return operation(); } } };
+      if (modulePath === "measurement.js") global.__prodigyMeasurementEntry = { workspaceId: "reading", session: { available: true, measureModule(_path, operation) { return operation(); } } };
     },
-    renderers: { auction(context) { rendererRan = true; signalRendererStarted(); context.onOptionalReady(async (result) => { optionalResult = result; signalCallbackStarted(); await callbackPending; published = true; }); return {}; } }
+    renderers: { reading(context) { rendererRan = true; signalRendererStarted(); context.onOptionalReady(async (result) => { optionalResult = result; signalCallbackStarted(); await callbackPending; published = true; }); return {}; } }
   });
   await rendererStarted;
   assert.equal(rendererRan, true);
@@ -832,8 +832,8 @@ function readinessApp(files, versions) {
   };
 }
 
-function auctionFiles(manifests, omit = []) {
-  const manifest = manifests.get("auction");
+function readingFiles(manifests, omit = []) {
+  const manifest = manifests.get("reading");
   const files = {};
   for (const modulePath of manifest.required.concat(manifest.optional)) {
     if (omit.includes(modulePath)) continue;
@@ -846,43 +846,43 @@ test("Given a missing required module, When checkReadiness runs, Then it blocks 
   const loader = loadFreshLoader();
   loader.resetLoaded();
   const manifests = freshManifestApi();
-  const missing = "SYSTEM/Views/auction-card.js";
-  const app = readinessApp(auctionFiles(manifests, [missing]));
+  const missing = "SYSTEM/Views/reading-card.js";
+  const app = readinessApp(readingFiles(manifests, [missing]));
 
-  const result = loader.checkReadiness(app, "auction");
-  const auction = result.results.auction;
+  const result = loader.checkReadiness(app, "reading");
+  const reading = result.results.reading;
 
   assert.equal(result.blocked, true);
-  assert.equal(auction.ready, false);
-  assert.equal(auction.blocked, true);
-  assert.equal(auction.reasonCode, "SYNC_PENDING");
-  assert.deepEqual(auction.missingRequired, [missing]);
-  assert.match(auction.message, /필수 모듈 1개를 불러오지 못했습니다/);
-  assert.ok(auction.message.includes(missing), "Korean copy must name what is missing");
-  assert.match(auction.message, /동기화/);
+  assert.equal(reading.ready, false);
+  assert.equal(reading.blocked, true);
+  assert.equal(reading.reasonCode, "SYNC_PENDING");
+  assert.deepEqual(reading.missingRequired, [missing]);
+  assert.match(reading.message, /필수 모듈 1개를 불러오지 못했습니다/);
+  assert.ok(reading.message.includes(missing), "Korean copy must name what is missing");
+  assert.match(reading.message, /동기화/);
   assert.equal(Object.isFrozen(result), true);
-  assert.equal(Object.isFrozen(auction), true);
+  assert.equal(Object.isFrozen(reading), true);
 });
 
 test("Given a missing optional module, When checkReadiness runs, Then it stays ready with observable degradation and no substitution", () => {
   const loader = loadFreshLoader();
   loader.resetLoaded();
   const manifests = freshManifestApi();
-  const missing = "SYSTEM/Views/auction-key-value-snapshot.js";
-  const app = readinessApp(auctionFiles(manifests, [missing]));
+  const missing = "SYSTEM/Views/prodigy-performance-recorder.js";
+  const app = readinessApp(readingFiles(manifests, [missing]));
 
-  const result = loader.checkReadiness(app, "auction");
-  const auction = result.results.auction;
+  const result = loader.checkReadiness(app, "reading");
+  const reading = result.results.reading;
 
-  assert.equal(auction.ready, true);
-  assert.equal(auction.blocked, false);
-  assert.equal(auction.degraded, true);
-  assert.equal(auction.reasonCode, "READY");
-  assert.deepEqual(auction.degradedOptional, [missing]);
-  assert.match(auction.message, /선택 모듈 없이 계속합니다/);
-  assert.ok(auction.message.includes(missing));
-  assert.match(auction.message, /핵심 기능은 정상 동작합니다/);
-  const probed = auction.modules.map((entry) => entry.path);
+  assert.equal(reading.ready, true);
+  assert.equal(reading.blocked, false);
+  assert.equal(reading.degraded, true);
+  assert.equal(reading.reasonCode, "READY");
+  assert.deepEqual(reading.degradedOptional, [missing]);
+  assert.match(reading.message, /선택 모듈 없이 계속합니다/);
+  assert.ok(reading.message.includes(missing));
+  assert.match(reading.message, /핵심 기능은 정상 동작합니다/);
+  const probed = reading.modules.map((entry) => entry.path);
   assert.equal(probed.filter((entry) => entry === missing).length, 1, "missing path is reported verbatim, never substituted");
   assert.equal(new Set(probed).size, probed.length, "every probed path appears exactly once");
 });
@@ -921,25 +921,25 @@ test("Given a required module that throws during evaluation, When checkReadiness
   loader.resetLoaded();
   global.__hubEvents = [];
   const manifests = freshManifestApi();
-  const auction = manifests.get("auction");
-  const failing = "SYSTEM/Views/auction-card.js";
+  const reading = manifests.get("reading");
+  const failing = "SYSTEM/Views/reading-card.js";
   const files = {};
-  for (const modulePath of auction.required) {
+  for (const modulePath of reading.required) {
     files[modulePath] = modulePath === failing ? throwingModuleSource("TOP_SECRET") : moduleSource(modulePath);
   }
   const app = readinessApp(files);
 
-  const failed = await loader.loadManifest(app, { required: auction.required, optional: [] });
+  const failed = await loader.loadManifest(app, { required: reading.required, optional: [] });
   assert.deepEqual(failed.required_failures.map((failure) => failure.path), [failing]);
 
-  const probe = loader.checkReadiness(app, "auction");
-  assert.equal(probe.results.auction.ready, false);
-  assert.equal(probe.results.auction.blocked, true);
-  assert.equal(probe.results.auction.reasonCode, "REQUIRED_MISSING");
-  assert.ok(probe.results.auction.message.includes(failing), "Korean copy still names the throwing module");
-  assert.ok(!probe.results.auction.message.includes("TOP_SECRET"), "raw evaluation errors never surface");
-  assert.match(probe.results.auction.message, /필수 모듈 1개를 불러오지 못했습니다/);
-  const entry = probe.results.auction.modules.find((item) => item.path === failing);
+  const probe = loader.checkReadiness(app, "reading");
+  assert.equal(probe.results.reading.ready, false);
+  assert.equal(probe.results.reading.blocked, true);
+  assert.equal(probe.results.reading.reasonCode, "REQUIRED_MISSING");
+  assert.ok(probe.results.reading.message.includes(failing), "Korean copy still names the throwing module");
+  assert.ok(!probe.results.reading.message.includes("TOP_SECRET"), "raw evaluation errors never surface");
+  assert.match(probe.results.reading.message, /필수 모듈 1개를 불러오지 못했습니다/);
+  const entry = probe.results.reading.modules.find((item) => item.path === failing);
   assert.equal(entry.state, "failed");
   delete global.__hubEvents;
 });
@@ -950,7 +950,7 @@ test("Given malformed checkReadiness targets, When probing, Then every case is a
   const app = createApp({});
 
   assert.equal(loader.checkReadiness(app, "no-such-workspace").results["no-such-workspace"].reasonCode, "UNKNOWN_WORKSPACE");
-  assert.equal(loader.checkReadiness(null, "auction").results.auction.reasonCode, "UNAVAILABLE");
+  assert.equal(loader.checkReadiness(null, "reading").results.reading.reasonCode, "UNAVAILABLE");
   assert.match(loader.checkReadiness(app, "no-such-workspace").results["no-such-workspace"].message, /알 수 없는 작업 공간/);
 });
 

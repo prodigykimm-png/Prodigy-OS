@@ -80,11 +80,12 @@ function main() {
     }
   });
 
-  assert.equal(cards.length, 5);
+  assert.equal(cards.length, 4);
   assert.deepEqual(
     cards.map((c) => c.id),
-    ["auction", "workout", "reading", "project", "personal"]
+    ["workout", "reading", "project", "personal"]
   );
+  assert.equal(core.WORKSPACE_CONFIG.some((ws) => ws.id === "auction"), false, "retired Auction workspace has no launcher card");
 
   // Consistent fields
   cards.forEach((c) => {
@@ -94,18 +95,6 @@ function main() {
     assert.ok(c.actionVerb);
     assert.ok(c.contextLabel);
   });
-
-  // Auction: prefer needs attention / next_action over "bid today" alone
-  const auction = cards.find((c) => c.id === "auction");
-  assert.equal(auction.empty, false);
-  assert.match(auction.title, /김포|관리비|오피스텔|경매/);
-  // Item with next_action should win over empty next_action even if other is "today"
-  assert.ok(
-    auction.title.includes("김포") || auction.detail.includes("관리비"),
-    "auction should surface actionable investment item"
-  );
-  assert.equal(auction.actionVerb, "계속");
-  assert.equal(auction.path, "HUB/10 Auction.md");
 
   const workout = cards.find((c) => c.id === "workout");
   assert.equal(workout.empty, false);
@@ -134,7 +123,7 @@ function main() {
     journalStatus: { status: "complete" },
     workoutSnapshot: null
   });
-  assert.equal(emptyCards.find((c) => c.id === "auction").empty, true);
+  assert.equal(emptyCards.some((c) => c.id === "auction"), false);
   assert.equal(emptyCards.find((c) => c.id === "reading").empty, true);
   assert.equal(emptyCards.find((c) => c.id === "workout").empty, true);
   assert.match(emptyCards.find((c) => c.id === "reading").detail, /없/);

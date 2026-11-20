@@ -84,7 +84,7 @@ function assertDockContract(sectionsApi) {
       };
     }
   };
-  const selection = { pinnedIds: ["workout", "auction"], recentId: "project" };
+  const selection = { pinnedIds: ["workout", "journal"], recentId: "project" };
   sectionsApi.renderWorkspaceDock({
     parent,
     workspaceBarCore: observedCore,
@@ -163,7 +163,7 @@ function assertMeasurementIndependentMount() {
 
 assert.deepEqual(
   registry.items().map((item) => item.id),
-  ["auction", "knowledge", "project", "reading", "workout", "journal", "personal"],
+  ["knowledge", "project", "reading", "workout", "journal", "personal"],
   "the compact Home dock has an explicit route for every current workspace"
 );
 assert.equal(registry.find("knowledge").path, "HUB/50 Knowledge.md");
@@ -183,8 +183,6 @@ assert.doesNotMatch(
 assertDockMutationsRed();
 
 [
-  "HUB/10 Auction.md",
-  "HUB/15 Region.md",
   "HUB/20 Reading.md",
   "HUB/30 Workout.md",
   "HUB/40 Project.md",
@@ -194,7 +192,7 @@ assertDockMutationsRed();
 ].forEach((relative) => {
   const source = fs.readFileSync(path.join(ROOT, relative), "utf8");
   const record = registry.items().find((item) => item.path === relative);
-  const dependencies = relative === "HUB/15 Region.md" ? source : workspaceManifests.get(record.id).required.concat(workspaceManifests.get(record.id).optional).join("\n");
+  const dependencies = workspaceManifests.get(record.id).required.concat(workspaceManifests.get(record.id).optional).join("\n");
   assert.match(dependencies, /workspace-navigation\.js/, relative + " loads shared Home navigation");
   assert.match(source, /ProdigyWorkspaceNavigation\.mount/, relative + " mounts a visible Home return action");
   assert.match(dependencies, /prodigy-performance-recorder\.js/, relative + " loads performance recorder");

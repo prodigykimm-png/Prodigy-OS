@@ -1,22 +1,18 @@
 (function (root) {
   "use strict";
 
-  const OBJECT_TYPES = Object.freeze(["people", "project", "venue", "auction", "region"]);
+  const OBJECT_TYPES = Object.freeze(["people", "project", "venue"]);
   const TARGET_SLOTS = Object.freeze({
     people: Object.freeze(["core_interaction", "memo"]),
     project: Object.freeze(["progress_note", "review_lesson", "related_knowledge"]),
-    venue: Object.freeze(["memo", "related_knowledge"]),
-    auction: Object.freeze(["auction_note", "review_lesson", "related_knowledge"]),
-    region: Object.freeze(["direct_experience", "research_reference", "briefing_memo", "related_knowledge"])
+    venue: Object.freeze(["memo", "related_knowledge"])
   });
   // This is an authority map, not provider input. Domain adapters must dispatch
   // only to these existing Object owners and never accept a path or heading.
   const OBJECT_AUTHORITIES = Object.freeze({
     people: Object.freeze({ core_interaction: "PeopleStore.appendPeopleInsight", memo: "PeopleStore.appendMemo" }),
     project: Object.freeze({ progress_note: "ProjectContextAdapter.appendProgressNote", review_lesson: "ProjectContextAdapter.appendReviewLesson", related_knowledge: "KnowledgeParaProjection.appendRelatedKnowledge" }),
-    venue: Object.freeze({ memo: "VenueStore.appendHandoffMemo", related_knowledge: "KnowledgeParaProjection.appendRelatedKnowledge" }),
-    auction: Object.freeze({ auction_note: "AuctionContextAdapter.appendAuctionNote", review_lesson: "AuctionContextAdapter.appendReviewLesson", related_knowledge: "KnowledgeParaProjection.appendRelatedKnowledge" }),
-    region: Object.freeze({ direct_experience: "RegionExperienceHandoff.appendDirectExperience", research_reference: "RegionExperienceHandoff.appendResearchReference", briefing_memo: "RegionExperienceHandoff.appendBriefingMemo", related_knowledge: "KnowledgeParaProjection.appendRelatedKnowledge" })
+    venue: Object.freeze({ memo: "VenueStore.appendHandoffMemo", related_knowledge: "KnowledgeParaProjection.appendRelatedKnowledge" })
   });
   const ID = /^[a-z][a-z0-9_-]{2,127}$/u;
   const productionRegistries = new WeakSet();
@@ -130,17 +126,13 @@
     const people = requireMethods(moduleApi("PeopleStore", "./people-store.js"), "PeopleStore", ["appendPeopleInsight", "appendMemo"]);
     const project = requireMethods(moduleApi("ProjectContextAdapter", "./project-context-adapter.js"), "ProjectContextAdapter", ["appendProgressNote", "appendReviewLesson"]);
     const venue = requireMethods(moduleApi("VenueStore", "./venue-store.js"), "VenueStore", ["appendHandoffMemo"]);
-    const auction = requireMethods(moduleApi("AuctionContextAdapter", "./auction-context-adapter.js"), "AuctionContextAdapter", ["appendAuctionNote", "appendReviewLesson"]);
-    const region = requireMethods(moduleApi("RegionExperienceHandoff", "./region-experience-handoff.js"), "RegionExperienceHandoff", ["appendDirectExperience", "appendResearchReference", "appendBriefingMemo"]);
     const links = requireMethods(moduleApi("KnowledgeParaProjection", "./knowledge-para-projection.js"), "KnowledgeParaProjection", ["appendRelatedKnowledge"]);
     const read = async (app, object) => ({ revision: object.revision, bytes: await app.vault.read(typedFile(app, object)) });
     const related = (app, object, entry) => links.appendRelatedKnowledge(app, object, entry);
     const registry = Object.freeze({
       people: Object.freeze({ read, append: (app, object, entry) => entry.slot === "core_interaction" ? people.appendPeopleInsight(app, object.path, { insight: entry.text, handoff_id: entry.handoff_id, linked_lifecycle_ids: entry.linked_lifecycle_ids }) : entry.slot === "memo" ? people.appendMemo(app, object.path, { text: entry.text, handoff_id: entry.handoff_id, linked_lifecycle_ids: entry.linked_lifecycle_ids }) : Promise.reject(new Error("unknown_target_slot")) }),
       project: Object.freeze({ read, append: (app, object, entry) => entry.slot === "progress_note" ? project.appendProgressNote(app, object, entry) : entry.slot === "review_lesson" ? project.appendReviewLesson(app, object, entry) : entry.slot === "related_knowledge" ? related(app, object, entry) : Promise.reject(new Error("unknown_target_slot")) }),
-      venue: Object.freeze({ read, append: (app, object, entry) => entry.slot === "memo" ? venue.appendHandoffMemo(app, object, entry) : entry.slot === "related_knowledge" ? related(app, object, entry) : Promise.reject(new Error("unknown_target_slot")) }),
-      auction: Object.freeze({ read, append: (app, object, entry) => entry.slot === "auction_note" ? auction.appendAuctionNote(app, object, entry) : entry.slot === "review_lesson" ? auction.appendReviewLesson(app, object, entry) : entry.slot === "related_knowledge" ? related(app, object, entry) : Promise.reject(new Error("unknown_target_slot")) }),
-      region: Object.freeze({ read, append: (app, object, entry) => entry.slot === "direct_experience" ? region.appendDirectExperience(app, object, entry) : entry.slot === "research_reference" ? region.appendResearchReference(app, object, entry) : entry.slot === "briefing_memo" ? region.appendBriefingMemo(app, object, entry) : entry.slot === "related_knowledge" ? related(app, object, entry) : Promise.reject(new Error("unknown_target_slot")) })
+      venue: Object.freeze({ read, append: (app, object, entry) => entry.slot === "memo" ? venue.appendHandoffMemo(app, object, entry) : entry.slot === "related_knowledge" ? related(app, object, entry) : Promise.reject(new Error("unknown_target_slot")) })
     });
     productionRegistries.add(registry);
     return registry;

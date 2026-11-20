@@ -104,8 +104,6 @@
     { title: "🧠 지식 & PARA", workspaceId: "knowledge", desc: "3-Pane 지식 탐색기 및 LLMWiki" },
     { title: "👤 인맥 & 관계", workspaceId: "personal", desc: "사람과의 상호작용 인사이트 및 연락처" },
     { title: "📍 장소 & 공간", workspaceId: "venue", desc: "장소 기록 및 수집 목록 탐색" },
-    { title: "🌏 지역 지능 분석", workspaceId: "region", desc: "공간/지역 지표 비교 매트릭스" },
-    { title: "🔨 경매 지능 센터", workspaceId: "auction", desc: "부동산 경매 분석, 입찰 달력 및 AI 지원" },
   ];
 
   function openModal(app, options) {

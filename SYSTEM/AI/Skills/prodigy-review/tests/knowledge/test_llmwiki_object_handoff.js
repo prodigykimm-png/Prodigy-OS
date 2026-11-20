@@ -9,8 +9,6 @@ const peopleCore = require(path.join(ROOT, "SYSTEM/Views/people-core.js"));
 const peopleStore = require(path.join(ROOT, "SYSTEM/Views/people-store.js"));
 const venueStore = require(path.join(ROOT, "SYSTEM/Views/venue-store.js"));
 const projectAuthority = require(path.join(ROOT, "SYSTEM/Views/project-context-adapter.js"));
-const auctionAuthority = require(path.join(ROOT, "SYSTEM/Views/auction-context-adapter.js"));
-const regionAuthority = require(path.join(ROOT, "SYSTEM/Views/region-experience-handoff.js"));
 const linkAuthority = require(path.join(ROOT, "SYSTEM/Views/knowledge-para-projection.js"));
 const handoffPath = path.join(ROOT, "SYSTEM/Views/llmwiki-object-handoff-contract.js");
 const handoffApi = require(handoffPath);
@@ -68,7 +66,7 @@ test("Knowledge manifest loads each Object authority and one handoff contract be
   const contract = "SYSTEM/Views/llmwiki-object-handoff-contract.js";
   const materializer = "SYSTEM/Views/llmwiki-inbox-proposal-materializer.js";
   assert.equal(required.filter(entry => entry === contract).length, 1);
-  for (const authority of ["people-store.js", "project-context-adapter.js", "venue-store.js", "auction-context-adapter.js", "region-experience-handoff.js", "knowledge-para-projection.js"]) {
+  for (const authority of ["people-store.js", "project-context-adapter.js", "venue-store.js", "knowledge-para-projection.js"]) {
     assert.ok(required.indexOf(`SYSTEM/Views/${authority}`) < required.indexOf(contract), `${authority} must load before handoff`);
   }
   assert.ok(required.indexOf("SYSTEM/Views/llmwiki-identity-resolution.js") < required.indexOf(materializer));
@@ -122,8 +120,7 @@ test("typed registry accepts only Todo 10 slots and resolves objects locally", a
     review_lesson: "ProjectContextAdapter.appendReviewLesson",
     related_knowledge: "KnowledgeParaProjection.appendRelatedKnowledge"
   });
-  assert.equal(handoffApi.OBJECT_AUTHORITIES.auction.auction_note, "AuctionContextAdapter.appendAuctionNote");
-  assert.equal(handoffApi.OBJECT_AUTHORITIES.region.direct_experience, "RegionExperienceHandoff.appendDirectExperience");
+  assert.deepEqual(handoffApi.OBJECT_TYPES, ["people", "project", "venue"]);
   const state = fixture();
   for (const [objectType, slots] of Object.entries(handoffApi.TARGET_SLOTS)) {
     for (const slot of slots) {
@@ -157,16 +154,12 @@ test("every slot dispatches to exactly one domain authority and real owners prod
     PeopleStore: globalThis.PeopleStore,
     ProjectContextAdapter: globalThis.ProjectContextAdapter,
     VenueStore: globalThis.VenueStore,
-    AuctionContextAdapter: globalThis.AuctionContextAdapter,
-    RegionExperienceHandoff: globalThis.RegionExperienceHandoff,
     KnowledgeParaProjection: globalThis.KnowledgeParaProjection
   };
   const authorities = {
     PeopleStore: peopleStore,
     ProjectContextAdapter: projectAuthority,
     VenueStore: venueStore,
-    AuctionContextAdapter: auctionAuthority,
-    RegionExperienceHandoff: regionAuthority,
     KnowledgeParaProjection: linkAuthority
   };
   const selected = {
@@ -176,14 +169,7 @@ test("every slot dispatches to exactly one domain authority and real owners prod
     "project.review_lesson": "ProjectContextAdapter.appendReviewLesson",
     "project.related_knowledge": "KnowledgeParaProjection.appendRelatedKnowledge",
     "venue.memo": "VenueStore.appendHandoffMemo",
-    "venue.related_knowledge": "KnowledgeParaProjection.appendRelatedKnowledge",
-    "auction.auction_note": "AuctionContextAdapter.appendAuctionNote",
-    "auction.review_lesson": "AuctionContextAdapter.appendReviewLesson",
-    "auction.related_knowledge": "KnowledgeParaProjection.appendRelatedKnowledge",
-    "region.direct_experience": "RegionExperienceHandoff.appendDirectExperience",
-    "region.research_reference": "RegionExperienceHandoff.appendResearchReference",
-    "region.briefing_memo": "RegionExperienceHandoff.appendBriefingMemo",
-    "region.related_knowledge": "KnowledgeParaProjection.appendRelatedKnowledge"
+    "venue.related_knowledge": "KnowledgeParaProjection.appendRelatedKnowledge"
   };
   const calls = new Map();
   try {
@@ -237,10 +223,6 @@ test("production registry owns every actual Object slot and serializes concurren
   assert.match(app.content("PARA/PROJECTS/Alpha.md"), /## ✍️ 메모 및 진행 상황[\s\S]*project progress_note/);
   assert.match(app.content("PARA/PROJECTS/Alpha.md"), /### 다음 프로젝트에서는[\s\S]*project review_lesson/);
   assert.match(app.content("PARA/RESOURCES/Venues/Cafe.md"), /## 메모[\s\S]*venue memo/);
-  assert.match(app.content("PARA/PROJECTS/Auction/101.md"), /auction_note: auction auction_note/);
-  assert.match(app.content("PARA/PROJECTS/Auction/101.md"), /my_opinion: human judgement/);
-  assert.match(app.content("PARA/RESOURCES/Auction Regions/Seoul.md"), /## 브리핑 메모[\s\S]*region briefing_memo/);
-  assert.match(app.content("PARA/RESOURCES/Auction Regions/Seoul.md"), /population_metric: 100[\s\S]*## 현재 상태\n- human current state/);
   assert.doesNotMatch(app.allContent(), /canonical body/);
 
   const concurrent = (await service.propose({ handoff_id: "production_single_flight", object_type: "people", object_id: "person_ada", slot: "memo", text: "single flight", linked_lifecycle_ids: [] })).value;
@@ -261,8 +243,6 @@ function disposableVault() {
   put("PARA/RESOURCES/CONTACTS/Ada.md", "---\ntype: people\n---\n# 핵심 상호작용\n\n# 메모\n", "people", "person_ada", "p1");
   put("PARA/PROJECTS/Alpha.md", "---\ntype: project\n---\n## ✍️ 메모 및 진행 상황\n\n### 다음 프로젝트에서는\n", "project", "project_alpha", "p2");
   put("PARA/RESOURCES/Venues/Cafe.md", "---\ntype: venue\n---\n## 메모\n\n## 관련 지식\n", "venue", "venue_cafe", "p3");
-  put("PARA/PROJECTS/Auction/101.md", "---\ntype: auction_case\nauction_note: keep\nmy_opinion: human judgement\n---\n## 핵심 교훈\n", "auction", "auction_101", "p4");
-  put("PARA/RESOURCES/Auction Regions/Seoul.md", "---\ntype: auction_region\npopulation_metric: 100\n---\n## 현재 상태\n- human current state\n\n## 임장 포인트\n\n## 출처·리서치\n\n## 브리핑 메모\n\n## 관련 지식\n", "region", "region_seoul", "p5");
   const app = { vault: {
     getAbstractFileByPath(path) { return files.get(path)?.file || null; },
     async read(file) { return files.get(file.path).bytes; },
@@ -337,7 +317,7 @@ test("mixed units split into linked object and knowledge decisions without canon
 function splitMixedHandoffRejectsBody() {
   const rejected = handoffApi.splitMixedHandoff({
     unit_id: "mixed_02",
-    operational: { handoff_id: "handoff_bad", object_type: "auction", object_id: "auction_101", slot: "related_knowledge", text: "canonical body", linked_lifecycle_ids: ["knowledge_01"], canonical_body: "do not copy" },
+    operational: { handoff_id: "handoff_bad", object_type: "project", object_id: "project_alpha", slot: "related_knowledge", text: "canonical body", linked_lifecycle_ids: ["knowledge_01"], canonical_body: "do not copy" },
     epistemic: { lifecycle_id: "knowledge_01", destination: "canonical_knowledge" }
   });
   return rejected.ok === false && rejected.reason === "unknown_field";

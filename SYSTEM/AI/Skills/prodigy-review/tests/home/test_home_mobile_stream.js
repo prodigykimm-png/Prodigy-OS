@@ -487,7 +487,7 @@ async function testCompactWorkspaceBarSingleRowContract() {
   const { app, container, css } = await renderHomeAtWidth(390, {
     registryItems: WORKSPACE_REGISTRY.items(),
     workspaceBarSelection: {
-      pinnedIds: ["workout", "auction"],
+      pinnedIds: ["workout", "journal"],
       recentId: "project"
     }
   });
@@ -521,7 +521,7 @@ async function testCompactWorkspaceBarSingleRowContract() {
   const buttons = rows[0].children.filter((element) => element.tagName === "BUTTON");
   assert.deepEqual(
     buttons.map((button) => button.attributes["data-workspace"]),
-    ["workout", "auction", "project", "all"]
+    ["workout", "journal", "project", "all"]
   );
   assert.equal(buttons[0].attributes["aria-label"], "운동 워크스페이스 열기");
   buttons[0].onclick();
@@ -563,19 +563,23 @@ async function testCompactWorkspaceBarSingleRowContract() {
 
 function testWorkspaceBarPinnedOrder() {
   // Given: two pinned workspace ids in user-defined order
-  const selection = { pinnedIds: ["workout", "auction"], recentIds: ["project"] };
+  const selection = { pinnedIds: ["workout", "journal"], recentIds: ["project"] };
 
   // When: the pure hybrid-bar model is built from the canonical registry
   const model = WORKSPACE_BAR_CORE.buildWorkspaceBarModel(WORKSPACE_REGISTRY, selection);
 
   // Then: pinned order is preserved before the recent workspace
-  assert.deepEqual(model.directItems.map((item) => item.id), ["workout", "auction", "project"]);
+  assert.deepEqual(model.directItems.map((item) => item.id), ["workout", "journal", "project"]);
+
+  // A pin saved before the Auction workspace was retired is skipped, never rendered as a dead route
+  const stale = WORKSPACE_BAR_CORE.buildWorkspaceBarModel(WORKSPACE_REGISTRY, { pinnedIds: ["workout", "auction"], recentIds: ["project"] });
+  assert.deepEqual(stale.directItems.map((item) => item.id), ["workout", "project", "knowledge"]);
 }
 
 function testWorkspaceBarRecentDeduplication() {
   // Given: the newest recent workspace is already pinned and an older recent remains
   const selection = {
-    pinnedIds: ["auction", "project"],
+    pinnedIds: ["journal", "project"],
     recentIds: ["project", "reading", "workout"]
   };
 
@@ -583,25 +587,25 @@ function testWorkspaceBarRecentDeduplication() {
   const model = WORKSPACE_BAR_CORE.buildWorkspaceBarModel(WORKSPACE_REGISTRY, selection);
 
   // Then: the first non-pinned recent workspace occupies the recent slot
-  assert.deepEqual(model.directItems.map((item) => item.id), ["auction", "project", "reading"]);
+  assert.deepEqual(model.directItems.map((item) => item.id), ["journal", "project", "reading"]);
 }
 
 function testWorkspaceBarMissingRecentFallback() {
   // Given: two pinned workspaces and no recent history
-  const selection = { pinnedIds: ["auction", "project"], recentIds: [] };
+  const selection = { pinnedIds: ["journal", "project"], recentIds: [] };
 
   // When: the pure hybrid-bar model is built
   const model = WORKSPACE_BAR_CORE.buildWorkspaceBarModel(WORKSPACE_REGISTRY, selection);
 
   // Then: the first remaining registry workspace fills the recent slot gracefully
-  assert.deepEqual(model.directItems.map((item) => item.id), ["auction", "project", "knowledge"]);
+  assert.deepEqual(model.directItems.map((item) => item.id), ["journal", "project", "knowledge"]);
 }
 
 function testWorkspaceBarRetainsAllRegistryEntries() {
   // Given: the canonical registry
   // When: the pure hybrid-bar model is built
   const model = WORKSPACE_BAR_CORE.buildWorkspaceBarModel(WORKSPACE_REGISTRY, {
-    pinnedIds: ["auction", "project"],
+    pinnedIds: ["journal", "project"],
     recentIds: ["reading"]
   });
 

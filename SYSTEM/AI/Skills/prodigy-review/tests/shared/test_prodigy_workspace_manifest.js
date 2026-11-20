@@ -14,9 +14,9 @@ const EXPECTED = require("./fixtures/workspace-manifest-v1.json");
  * contract. It has prior modifying commits and is read by eight other suites
  * (style, consistency, launcher, object-creator, quick-capture,
  * morning-brief, home-required-deps, project wizard, knowledge harness), so
- * the verified corrections live in the fixture itself: the seven auction
- * modules, project-card-mutation, the Doctor wiring, the knowledge
- * canonical-review reorder, and the optional snapshot prefix. This suite
+ * the verified corrections live in the fixture itself: project-card-mutation,
+ * the Doctor wiring, and the knowledge canonical-review reorder (the Auction
+ * workspace and its modules were retired on 2026-11-20). This suite
  * derives its expectation from the fixture directly — the closed registry
  * must deepEqual it entry by entry. Array deepEqual is order-sensitive, so
  * any order drift fails loudly here, never silently (falsifiability proof is
@@ -28,17 +28,8 @@ const EXPECTED = require("./fixtures/workspace-manifest-v1.json");
  * external (Obsidian/DOM), with all runtime access deferred inside function
  * bodies behind typeof/window guards.
  */
-const AUCTION_DEPENDENCIES = Object.freeze([
-  Object.freeze({ path: "SYSTEM/Views/auction-site-visit-index.js", global: "AuctionSiteVisitIndex", consumer: "SYSTEM/Views/region-intelligence-popup-core.js" }),
-  Object.freeze({ path: "SYSTEM/Views/auction-dong-profile-core.js", global: "AuctionDongProfileCore", consumer: "SYSTEM/Views/auction-region-packet.js" }),
-  Object.freeze({ path: "SYSTEM/Views/auction-dashboard-refresh.js", global: "AuctionDashboardRefresh", consumer: "SYSTEM/Views/auction-card.js" }),
-  Object.freeze({ path: "SYSTEM/Views/auction-key-value-projection.js", global: "AuctionKeyValueProjection", consumer: "SYSTEM/Views/auction-card.js" }),
-  Object.freeze({ path: "SYSTEM/Views/auction-key-value-detail.js", global: "AuctionKeyValueDetail", consumer: "SYSTEM/Views/auction-card.js" }),
-  Object.freeze({ path: "SYSTEM/Views/auction-card-view-model.js", global: "AuctionCardViewModel", consumer: "SYSTEM/Views/auction-card.js" }),
-  Object.freeze({ path: "SYSTEM/Views/auction-card-mutation.js", global: "AuctionCardMutation", consumer: "SYSTEM/Views/auction-card.js" }),
-]);
 /*
- * Same verified determination for project: SYSTEM/Views/project-card-mutation.js
+ * Verified determination for project: SYSTEM/Views/project-card-mutation.js
  * exists on disk, defines root.ProjectCardMutation, and is consumed later by
  * project-card.js through deferred runtime access.
  */
@@ -255,10 +246,6 @@ function assertDependencyDirection(api, workspaceId, dependencies) {
   }
 }
 
-test("Task 7 auction additions sit at dependency-correct positions without CommonJS", () => {
-  assertDependencyDirection(freshManifest(), "auction", AUCTION_DEPENDENCIES);
-});
-
 test("Task 7 project card-mutation addition sits at a dependency-correct position without CommonJS", () => {
   assertDependencyDirection(freshManifest(), "project", PROJECT_DEPENDENCIES);
 });
@@ -323,17 +310,18 @@ test("Task 7 knowledge canonical-review pair loads after its migration-flows dep
   assert.ok(source.includes("LLMWikiLifecycleMigrationFlows"), "canonical-review reads the migration-flows global");
 });
 
-test("Task 7 missing optional snapshot degrades readiness instead of blocking it", () => {
+test("a missing optional module degrades readiness instead of blocking it", () => {
   const loaderPath = path.join(ROOT, "SYSTEM/Views/prodigy-hub-loader.js");
   delete require.cache[require.resolve(loaderPath)];
   const loader = require(loaderPath);
   loader.resetLoaded();
   try {
     const api = freshManifest();
-    const auction = api.get("auction");
+    const reading = api.get("reading");
+    const missing = "SYSTEM/Views/prodigy-performance-recorder.js";
     const files = {};
-    for (const modulePath of auction.required.concat(auction.optional)) {
-      if (modulePath === "SYSTEM/Views/auction-key-value-snapshot.js") continue;
+    for (const modulePath of reading.required.concat(reading.optional)) {
+      if (modulePath === missing) continue;
       files[modulePath] = "";
     }
     const app = {
@@ -342,9 +330,9 @@ test("Task 7 missing optional snapshot degrades readiness instead of blocking it
         read: (file) => Promise.resolve(files[file.path])
       }
     };
-    const result = loader.checkReadiness(app, "auction");
-    assert.equal(result.results.auction.ready, true);
-    assert.deepEqual(result.results.auction.degradedOptional, ["SYSTEM/Views/auction-key-value-snapshot.js"]);
+    const result = loader.checkReadiness(app, "reading");
+    assert.equal(result.results.reading.ready, true);
+    assert.deepEqual(result.results.reading.degradedOptional, [missing]);
   } finally {
     loader.resetLoaded();
   }
@@ -357,6 +345,7 @@ test("registry validation rejects clones, unknown identities, and renderer drift
   assert.throws(() => api.validate(home, Object.create({ home() {} })), /renderer/);
   assert.throws(() => api.validate(home, { home: null }), /renderer/);
   assert.throws(() => api.get("region"), /unknown workspaceId/);
+  assert.throws(() => api.get("auction"), /unknown workspaceId/);
 });
 
 test("production Knowledge manifest loads the knowledge-kind contract exactly once in dependency order without CommonJS", () => {
