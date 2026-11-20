@@ -307,31 +307,4 @@ if (pages.length === 0) {
 
 ---
 
-## 정보 보완 필요 (Auction)
-
-```dataviewjs
-if (this.container && this.container.classList) this.container.classList.add("inbox-utility");
-let pages = dv.pages('"PARA/PROJECTS/Auction"')
-  .where(p => p.type === "auction_case" && ["watching", "bidding", "reviewing"].includes(p.status))
-  .where(p => !p.next_action || p.next_action === "정보 없음" || !p.expected_bid || p.expected_bid === "정보 없음");
-
-if (pages.length === 0) {
-  this.container.createEl("span", {
-    text: "보완이 필요한 경매 물건이 없습니다.",
-    attr: { class: "inbox-utility-review-empty" }
-  });
-} else {
-  const tableData = [];
-  pages.forEach(p => {
-    const missingFields = [];
-    if (!p.next_action || p.next_action === "정보 없음") missingFields.push("Next Action");
-    if (!p.expected_bid || p.expected_bid === "정보 없음") missingFields.push("예상입찰가");
-    tableData.push([p.file.link, p.status, missingFields.join(", ")]);
-  });
-  dv.table(["사건번호", "현재 상태", "누락된 정보"], tableData);
-}
-```
-
----
-
 <!-- QuickAdd UUID 버튼 제거됨 (2026-07-27): Home Creator가 유일한 Object 생성 진입점입니다. -->

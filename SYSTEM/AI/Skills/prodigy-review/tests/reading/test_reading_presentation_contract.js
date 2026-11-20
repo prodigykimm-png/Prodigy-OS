@@ -52,7 +52,7 @@ test("Reading presentation removes frozen palette, generated decoration, card sh
   const styles = read("SYSTEM/Views/reading-styles.js");
   assert.doesNotMatch(view, /reading-responsive-pane\{[^}]*overflow:\s*auto/);
   assert.match(styles, /\.prodigy-app-shell\[data-workspace-id="reading"\]\s*>\s*\.prodigy-workspace-bar\s*\{[^}]*padding-inline:\s*var\(--prodigy-inline-gutter/);
-  assert.match(read("SYSTEM/Views/prodigy-app-shell.js"), /\.prodigy-app-shell\[data-workspace-id="auction"\] > \.prodigy-workspace-bar,[\s\S]*?\.prodigy-app-shell\[data-workspace-id="reading"\] > \.prodigy-workspace-bar \{[\s\S]*?flex-direction: column;[\s\S]*?align-items: stretch;/, "Reading title must keep the stacked compact row without shrinking the shared gutter");
+  assert.match(read("SYSTEM/Views/prodigy-app-shell.js"), /@media \(max-width: 419px\) \{[\s\S]*?\.prodigy-app-shell\[data-workspace-id="reading"\] > \.prodigy-workspace-bar \{[\s\S]*?flex-direction: column;[\s\S]*?align-items: stretch;/, "Reading title must keep the stacked compact row without shrinking the shared gutter");
 });
 
 test("Reading in-progress cards keep comfortable outer and inner spacing", () => {

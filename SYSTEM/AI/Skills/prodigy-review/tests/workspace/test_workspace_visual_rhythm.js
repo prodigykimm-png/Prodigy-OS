@@ -15,7 +15,7 @@ test("shared controls use the canonical type and spacing rhythm", () => {
   const css = source("SYSTEM/Views/prodigy-ui.js");
   assert.match(css, /font-size:\s*var\(--ke-type-label/);
   assert.match(css, /line-height:\s*var\(--ke-leading-control/);
-  assert.match(css, /padding:\s*var\(--ke-space-1[^)]*\) var\(--ke-space-3/);
+  assert.match(css, /\.prodigy-btn-chip,[\s\S]*?padding:\s*var\(--ke-space-1[^)]*\) var\(--ke-space-2/);
   assert.doesNotMatch(css, /\.prodigy-btn[\s\S]{0,500}font-size:\s*0\.72em/);
 });
 

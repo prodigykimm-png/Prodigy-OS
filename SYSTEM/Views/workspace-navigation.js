@@ -250,9 +250,7 @@
       "personal.people": "personal.people.open",
       "personal.places": "personal.places.open",
       project: "project.open",
-      auction: "auction.open",
       workout: "workout.open",
-      region: "region.open",
       inbox: "inbox.open"
     };
     const action = actions[selector] || actions[workspaceId] || "";

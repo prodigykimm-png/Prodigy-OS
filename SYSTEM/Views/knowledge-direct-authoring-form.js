@@ -153,9 +153,6 @@
     else if (current.suggested_domain) field(form, { label: "세부 주제", name: "suggested_topics", value: current.suggested_topics, select: true, multiple: true, required: true, disabled, options: availableTopics, help: "선택한 영역에 등록된 주제를 하나 이상 선택하세요.", onChange: (value) => controller.setField("suggested_topics", value) });
     field(form, { label: "적용 계기", name: "application_trigger", value: current.application_trigger, rows: 2, disabled, onChange: (value) => controller.setField("application_trigger", value) });
     field(form, { label: "적용 맥락", name: "application_contexts", value: current.application_contexts.join("\n"), rows: 3, disabled, help: "한 줄에 하나씩 지식 영역 또는 지식 영역/세부 주제를 입력하세요.", onChange: (value) => controller.setField("application_contexts", value) });
-    field(form, { label: "연결 Region", name: "connections", value: current.connections, select: true, multiple: true, disabled,
-      options: controller.regionOptions ? controller.regionOptions() : [], help: "클릭해 목록을 열고 지역명으로 검색·선택하세요. 선택한 Region만 정확한 wikilink로 저장됩니다.",
-      onChange: (value) => controller.setField("connections", value) });
     field(form, { label: "무효화 조건", name: "invalidation_conditions", value: Array.isArray(current.invalidation_conditions) ? current.invalidation_conditions.join("\n") : "", rows: 2, disabled, help: "이 지식이 더 이상 유효하지 않게 되는 조건을 한 줄에 하나씩 입력하세요.", onChange: (value) => controller.setField("invalidation_conditions", value) });
     if (status.error) form.createEl("p", { text: status.error, attr: { role: "alert", "aria-live": "assertive", "data-state": "error" } });
     if (status.message) form.createEl("p", { text: status.message, attr: { role: "status", "aria-live": "polite", "data-state": "saved" } });

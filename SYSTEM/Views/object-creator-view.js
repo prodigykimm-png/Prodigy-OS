@@ -182,7 +182,6 @@
     const pkg = opts.pkg || {};
     const objectLists = {
       projects: (pkg.context && pkg.context.projects) || [],
-      auctions: (pkg.context && pkg.context.auctions) || [],
       reading: (pkg.context && pkg.context.reading) || []
     };
 

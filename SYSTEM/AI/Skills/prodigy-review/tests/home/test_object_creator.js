@@ -177,8 +177,8 @@ function main() {
   assert.ok(people.selected.reasons && people.selected.reasons.length >= 1);
 
   const auction = engine.classify("김포 오피스텔 경매 입찰");
-  assert.equal(auction.selected.id, "auction");
-  assert.match(auction.selected.reason || auction.selected.reasons[0], /경매|입찰/);
+  assert.notEqual(auction.selected && auction.selected.id, "auction", "the retired Auction workspace is never offered as a creatable type");
+  assert.equal(engine.listCreatableTypes().some((type) => type.id === "auction"), false);
 
   const reading = engine.classify("Atomic Habits 책 읽기");
   assert.equal(reading.selected.id, "reading");
@@ -265,7 +265,7 @@ function main() {
   assert.equal(afterClass.selected && afterClass.selected.id, beforeClass.selected && beforeClass.selected.id);
 
   assert.equal(core.createActionLabel("project"), "프로젝트 만들기");
-  assert.equal(core.createActionLabel("auction"), "경매 워크스페이스 열기");
+  assert.equal(core.createActionLabel("auction"), "새로 만들기");
 
   // --- Creator core classify wrapper ---
   const c = core.classify("정호성 연락");

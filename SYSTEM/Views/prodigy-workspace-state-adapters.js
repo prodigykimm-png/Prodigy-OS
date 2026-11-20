@@ -6,7 +6,7 @@
     return;
   }
 
-  const ALLOWED_WORKSPACES = Object.freeze(["home", "auction"]);
+  const ALLOWED_WORKSPACES = Object.freeze(["home"]);
   const ALLOWED_STATES = Object.freeze(["normal", "empty", "loading", "error", "selected", "disabled"]);
   const registrations = new Map();
   const adapterBrand = new WeakSet();

@@ -43,8 +43,7 @@
 }
 
 .prodigy-btn.prodigy-btn,
-.prodigy-configurator-chip.prodigy-configurator-chip,
-.auction-header-bid-sheet.auction-header-bid-sheet {
+.prodigy-configurator-chip.prodigy-configurator-chip {
   box-shadow: none;
 }
 
@@ -89,8 +88,7 @@
 .prodigy-list-workspace .workspace-list-actions button:focus-visible,
 .prodigy-list-workspace .workspace-list-open:focus-visible,
 .prodigy-project-type-filter button:focus-visible,
-.prodigy-card-actions button:focus-visible,
-.auction-header-bid-sheet:focus-visible {
+.prodigy-card-actions button:focus-visible {
   outline: var(--ke-focus-ring-width, 2px) solid var(--ke-color-accent, var(--text-accent));
   outline-offset: 2px;
 }
@@ -270,90 +268,6 @@ textarea.prodigy-configurator-chip {
   gap: var(--ke-space-2, 4px);
 }
 
-/* Auction card action row: keep status + site-visit on one compact flow */
-.auction-card-actions {
-  display: flex !important;
-  flex-direction: row !important;
-  flex-wrap: wrap;
-  align-items: center;
-  gap: var(--ke-space-2, 4px) !important;
-  margin-top: 2px !important;
-  padding-top: 2px !important;
-}
-.auction-card-actions > .prodigy-btn,
-.auction-card-actions > button {
-  flex: 0 0 auto !important;
-  width: auto !important;
-  min-height: var(--ke-touch-target, 44px);
-  height: auto !important;
-  padding: var(--ke-space-1, 2px) var(--ke-space-2, 4px) !important;
-  font-size: var(--ke-type-chrome, 0.68rem) !important;
-  line-height: var(--ke-leading-control, 1.35) !important;
-}
-.auction-card-research-attention {
-  display: inline-flex;
-  align-items: center;
-  flex-wrap: wrap;
-  gap: var(--ke-space-1, 2px);
-  min-inline-size: 0;
-}
-.auction-card-research-badge {
-  display: inline-flex;
-  align-items: center;
-  min-inline-size: 0;
-  padding: var(--ke-space-1, 2px) var(--ke-space-2, 4px);
-  border: 1px solid var(--ke-color-border, var(--background-modifier-border));
-  border-radius: var(--ke-radius-pill, 9999px);
-  background: var(--ke-color-hover, var(--background-modifier-hover));
-  color: var(--ke-color-muted, var(--text-muted));
-  font-size: var(--ke-type-chrome, .68rem);
-  font-weight: 700;
-  line-height: var(--ke-leading-control, 1.35);
-  word-break: keep-all;
-  overflow-wrap: anywhere;
-}
-.auction-card[data-navigation-focus="true"] {
-  outline: 2px solid var(--ke-color-accent, var(--text-accent));
-  outline-offset: 3px;
-}
-
-.auction-card-finance-row {
-  min-inline-size: 0;
-  word-break: keep-all;
-}
-.auction-card-finance-group {
-  display: inline-flex;
-  align-items: center;
-  flex-wrap: wrap;
-  gap: var(--ke-space-2, 4px);
-  min-inline-size: 0;
-  padding: 2px 0;
-}
-.auction-card-finance-group + .auction-card-finance-group {
-  padding-inline-start: var(--ke-space-3, 8px);
-  border-inline-start: 1px solid var(--ke-color-border, var(--background-modifier-border));
-}
-.auction-card-finance-label {
-  color: var(--ke-color-muted, var(--text-muted));
-  font-size: var(--ke-type-chrome, .68rem);
-  font-weight: 700;
-  line-height: var(--ke-leading-control, 1.35);
-  white-space: normal;
-  overflow-wrap: anywhere;
-}
-.auction-card-finance-separator {
-  color: var(--ke-color-muted, var(--text-muted));
-}
-.auction-card-next-action-label {
-  color: var(--ke-color-muted, var(--text-muted));
-  font-size: var(--ke-type-chrome, .68rem);
-  font-weight: 700;
-  line-height: var(--ke-leading-control, 1.35);
-  white-space: normal;
-  overflow-wrap: anywhere;
-  padding-inline-end: var(--ke-space-1, 2px);
-}
-
 /* Reading cards: keep cover clear of action buttons */
 .reading-card-hero-main {
   display: flex;
@@ -410,11 +324,9 @@ textarea.prodigy-configurator-chip {
   .prodigy-card-actions button,
   .prodigy-list-workspace .workspace-list-actions button,
   .prodigy-list-workspace .workspace-list-open,
-  .auction-card-actions > button,
   .prodigy-home .action-btn,
   .prodigy-home .prodigy-launcher-actions button,
-  .prodigy-home .home-launcher-mount button,
-  .auction-header-bid-sheet {
+  .prodigy-home .home-launcher-mount button {
     min-height: var(--ke-touch-target, 44px) !important;
     height: auto !important;
     padding: var(--ke-space-1, 2px) var(--ke-space-2, 4px) !important;
@@ -436,8 +348,7 @@ textarea.prodigy-configurator-chip {
   .reading-loop-actions,
   .prodigy-journal-workspace .journal-actions,
   .prodigy-home .focus-actions,
-  .prodigy-home .focus-footer,
-  .auction-card-actions {
+  .prodigy-home .focus-footer {
     gap: var(--ke-space-1, 2px) !important;
   }
 
@@ -468,63 +379,11 @@ textarea.prodigy-configurator-chip {
     height: 92px !important;
   }
 
-  .auction-card-actions {
-    margin-top: 2px !important;
-    padding-top: 2px !important;
-  }
-
-  .auction-card-finance-group {
-    gap: var(--ke-space-1, 2px);
-    padding-block: 1px;
-  }
-  .auction-card-finance-group + .auction-card-finance-group {
-    padding-inline-start: var(--ke-space-2, 4px);
-  }
-
   .prodigy-inline-error .prodigy-btn {
     min-height: var(--ke-touch-target, 44px) !important;
   }
 }
 
-.auction-card-actions.is-compact {
-  flex-wrap: wrap;
-  row-gap: var(--ke-space-2, 4px);
-  overflow: visible;
-}
-.auction-card-actions.is-compact > .prodigy-btn,
-.auction-card-actions.is-compact > button {
-  min-height: var(--prodigy-auction-touch-target, var(--ke-touch-target, 44px)) !important;
-  padding-inline: var(--ke-space-3, 8px) !important;
-  font-size: var(--ke-type-label, .72rem) !important;
-  word-break: keep-all;
-}
-.auction-header-bid-sheet {
-  flex-shrink: 0;
-  min-block-size: var(--ke-touch-target, 44px);
-  min-inline-size: min(var(--ke-touch-target, 44px), 100%);
-  padding: var(--ke-space-1, 2px) var(--ke-space-3, 8px);
-  border: 1px solid var(--ke-color-border, var(--background-modifier-border));
-  border-radius: var(--ke-radius-control, 8px);
-  background: var(--ke-color-surface, var(--background-primary));
-  color: var(--ke-color-text, var(--text-normal));
-  font-size: var(--ke-type-label, 0.72rem);
-  line-height: var(--ke-leading-control, 1.35);
-  min-inline-size: 0;
-  white-space: normal;
-  word-break: keep-all;
-  overflow-wrap: anywhere;
-  cursor: pointer;
-  box-shadow: none;
-  -webkit-appearance: none;
-  appearance: none;
-}
-.auction-header-bid-sheet:hover {
-  background: var(--ke-color-hover, var(--background-modifier-hover));
-}
-.auction-header-bid-sheet:focus-visible {
-  outline: 2px solid var(--ke-color-accent, var(--text-accent));
-  outline-offset: 1px;
-}
 @media (forced-colors: active) {
   .prodigy-btn-primary,
   .prodigy-btn.mod-cta,
@@ -546,7 +405,6 @@ textarea.prodigy-configurator-chip {
   .reading-loop-actions button,
   .prodigy-journal-workspace .journal-actions button,
   .prodigy-card-actions button,
-  .auction-header-bid-sheet,
   .prodigy-disclosure-toggle {
     transition: none !important;
     animation: none !important;
@@ -729,25 +587,6 @@ textarea.prodigy-configurator-chip {
     return chip;
   }
 
-  function auctionActionRow(parent, logicalWidth) {
-    ensureStyles();
-    const breakpoints = root.ProdigyTokens && root.ProdigyTokens.BREAKPOINTS;
-    const heights = root.ProdigyTokens && root.ProdigyTokens.CONTROL_HEIGHTS;
-    if (!breakpoints || !heights) throw new Error("Prodigy responsive tokens are required");
-    if (!Number.isFinite(logicalWidth) || logicalWidth <= 0) {
-      throw new TypeError("logicalWidth must be a positive finite number");
-    }
-
-    const row = actionRow(parent, "auction-card-actions");
-    row.setAttribute("data-action-layout", "inline");
-    row.setAttribute(
-      "style",
-      `--prodigy-auction-action-bar-height:${heights.actionBar}px;--prodigy-auction-touch-target:${heights.touchTarget}px;`
-    );
-    if (logicalWidth < breakpoints.medium) row.classList.add("is-compact");
-    return { mode: "inline", row, actionHost: row };
-  }
-
   function StatusLine(parent, options) {
     ensureStyles();
     const opts = typeof options === "string" ? { text: options } : (options || {});
@@ -904,7 +743,6 @@ textarea.prodigy-configurator-chip {
     fullBleed,
     utilityCard,
     configuratorChip,
-    auctionActionRow,
     StatusLine,
     InlineError,
     PrimarySurface,

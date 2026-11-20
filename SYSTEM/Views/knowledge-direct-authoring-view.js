@@ -25,10 +25,6 @@
   function contexts(value) { return Array.isArray(value) ? unique(value) : unique(String(value || "").split(/[\n,]/)); }
   function topics(value) { return Array.isArray(value) ? unique(value) : unique(String(value || "").split(",")); }
   function links(value) { return Array.isArray(value) ? unique(value) : unique(String(value || "").split(/[\n,]/)); }
-  function regionOptions(value) {
-    return Array.isArray(value) ? value.filter((item) => item && typeof item.value === "string" && typeof item.label === "string")
-      .map((item) => ({ value: item.value, label: item.label })) : [];
-  }
   function copyValues(value) {
     const source = value || {};
     return {
@@ -98,7 +94,6 @@
     let revision = 0;
     let onChange = typeof options.onChange === "function" ? options.onChange : () => {};
 
-    const availableRegions = regionOptions(options.regionOptions);
     function emit(changedField) { if (mounted) onChange(changedField); }
     function state() { return { mounted, pending, saved, closeArmed, message, error, focus, dirty: !sameValues(values, initial) }; }
     function setField(name, value) {
@@ -190,7 +185,6 @@
       state, values: valuesSnapshot, setField, setFields, submit, review, requestClose, cancel: requestClose, unmount,
       setSaveCandidate(next) { saveCandidate = typeof next === "function" ? next : null; },
       setOnChange(next) { onChange = typeof next === "function" ? next : () => {}; },
-      regionOptions() { return availableRegions.slice(); },
       setValidator(next) { validator = typeof next === "function" ? next : validator; }
     };
   }

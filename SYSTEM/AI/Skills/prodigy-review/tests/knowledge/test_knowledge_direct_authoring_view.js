@@ -107,7 +107,6 @@ function mount(options = {}) {
     validate: options.validate || validate,
     saveCandidate: options.saveCandidate || (async (_app, input) => { calls.push(input); return { ...input, path: "PARA/RESOURCES/Knowledge/Candidates/직접 공부한 설계 원칙.md" }; }),
     opener,
-    regionOptions: options.regionOptions,
     onReview: options.onReview,
     initialValues: options.initialValues || validDraft()
   });
@@ -170,8 +169,7 @@ async function testGeneralDraftWithoutClassification() {
 
 function testTypingKeepsFocusAndPickersSupportSearchAndSelection() {
   const fixture = mount({
-    initialValues: validDraft({ suggested_domain: "", suggested_topics: [], connections: [] }),
-    regionOptions: [{ value: "[[PARA/RESOURCES/Auction Regions/서울특별시-중구]]", label: "서울특별시 중구" }]
+    initialValues: validDraft({ suggested_domain: "", suggested_topics: [], connections: [] })
   });
   const title = field(fixture.root, "title");
   title.value = "ㄱ";
@@ -185,19 +183,15 @@ function testTypingKeepsFocusAndPickersSupportSearchAndSelection() {
   assert.equal(fixture.controller.values().suggested_domain, "coding");
   const topicPicker = field(fixture.root, "suggested_topics");
   topicPicker.click();
-  assert.ok(pickerSearch(fixture.root, "suggested_topics"), "topic picker opens a search field");
+  const topicSearch = pickerSearch(fixture.root, "suggested_topics");
+  assert.ok(topicSearch, "topic picker opens a search field");
+  topicSearch.value = "type";
+  topicSearch.oninput({ target: topicSearch });
+  assert.ok(pickerOption(fixture.root, "typescript"), "topic search keeps the matching option");
   pickerOption(fixture.root, "typescript").click();
   assert.deepEqual(fixture.controller.values().suggested_topics, ["typescript"]);
 
-  const regionPicker = field(fixture.root, "connections");
-  regionPicker.click();
-  const regionSearch = pickerSearch(fixture.root, "connections");
-  assert.ok(regionSearch, "region picker opens a search field");
-  regionSearch.value = "중구";
-  regionSearch.oninput({ target: regionSearch });
-  assert.ok(pickerOption(fixture.root, "[[PARA/RESOURCES/Auction Regions/서울특별시-중구]]"), "region search keeps the matching option");
-  pickerOption(fixture.root, "[[PARA/RESOURCES/Auction Regions/서울특별시-중구]]").click();
-  assert.deepEqual(fixture.controller.values().connections, ["[[PARA/RESOURCES/Auction Regions/서울특별시-중구]]"]);
+  assert.equal(field(fixture.root, "connections"), null, "the retired Region selector is not rendered");
 }
 
 async function testRenderedInputEventsSubmitRetryCancelAndEscape() {

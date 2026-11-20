@@ -83,7 +83,7 @@
           "ralplan:WP4",
           "deep-interview:artifact:general-improvement-ideas"
         ],
-        "sha256": "d00886cba28bd3e5c63a186858ac1482ef72283ef0dcfbd75fed3a593f4ea0e3",
+        "sha256": "ee9047be2cadedfac1c6bf1ce4d34fb978d1cd266ea443076b987363fcffeea2",
         "owner": "user-facing surface owners",
         "dependencies": [
           "revamp-artifact-schema",
@@ -100,7 +100,7 @@
           "ralplan:WP4",
           "deep-interview:evidence"
         ],
-        "sha256": "17109f31b141326ce9b56c1cb6d9b75f966e371e02570e6a86523986b017da0c",
+        "sha256": "1366af395e0f3ede1fe3eb43dc2d98687ae6dac2238adfc426e5f54ecc8a9877",
         "owner": "evidence verifier",
         "dependencies": [
           "revamp-artifact-schema",

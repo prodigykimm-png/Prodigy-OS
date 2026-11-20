@@ -66,12 +66,9 @@
     "personal.people": Object.freeze({ workspace: "personal", selector: "personal.people", action: "personal.people.open", predicateVersion: "readiness.personal.people.v1" }),
     "personal.places": Object.freeze({ workspace: "personal", selector: "personal.places", action: "personal.places.open", predicateVersion: "readiness.personal.places.v1", deferred: true, deferredReady: true }),
     project: Object.freeze({ workspace: "project", selector: "project", action: "project.open", predicateVersion: "readiness.project.v1" }),
-    auction: Object.freeze({ workspace: "auction", selector: "auction", action: "auction.open", predicateVersion: "readiness.auction.v1" }),
-    "auction.site_visit": Object.freeze({ workspace: "auction", selector: "auction.site_visit", action: "auction.site_visit.open", predicateVersion: "readiness.auction.site_visit.v1" }),
     workout: Object.freeze({ workspace: "workout", selector: "workout", action: "workout.open", predicateVersion: "readiness.workout.v1" }),
     "workout.health": Object.freeze({ workspace: "workout", selector: "workout.health", action: "workout.health.open", predicateVersion: "readiness.workout.health.v1", deferred: true }),
     "workout.import": Object.freeze({ workspace: "workout", selector: "workout.import", action: "workout.import.open", predicateVersion: "readiness.workout.import.v1", deferred: true }),
-    region: Object.freeze({ workspace: "region", selector: "region", action: "region.open", predicateVersion: "readiness.region.v1" }),
     inbox: Object.freeze({ workspace: "inbox", selector: "inbox", action: "inbox.open", predicateVersion: "readiness.inbox.v1" })
   });
 
@@ -89,9 +86,6 @@
     "personal": "personal.people",
     "people": "personal.people",
     "places": "personal.places",
-    "auction.site-visit": "auction.site_visit",
-    "site_visit": "auction.site_visit",
-    "site-visit": "auction.site_visit",
     "workout.health-import": "workout.import",
     "health": "workout.health",
     "import": "workout.import"

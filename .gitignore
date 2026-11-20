@@ -15,7 +15,6 @@ artifacts/prodigy-knowledge-inbox/
 
 # Third-party plugins auto-update — only custom plugins are tracked
 .obsidian/plugins/*
-!.obsidian/plugins/dusk-auction-settings/
 !.obsidian/plugins/prodigy-ai-runtime/
 !.obsidian/plugins/prodigy-vault-assistant/
 .obsidian/plugins/prodigy-vault-assistant/build-metafile.json

@@ -1,6 +1,6 @@
 {
   "schema_version": "prodigy_ai_consumer_cutover_v1",
-  "active_consumer_count": 15,
+  "active_consumer_count": 12,
   "consumers": [
     {
       "consumer_id": "project.workflow_draft",
@@ -36,21 +36,6 @@
       "consumer_id": "journal.period_summary",
       "production": ["SYSTEM/Views/journal-narrative-view.js"],
       "evidence": ["SYSTEM/AI/Skills/prodigy-review/tests/journal/test_journal_narrative_journey.js"]
-    },
-    {
-      "consumer_id": "auction.decision_support",
-      "production": ["SYSTEM/Views/auction-ai-decision-support.js"],
-      "evidence": ["SYSTEM/AI/Skills/prodigy-review/tests/auction/test_auction_ai_decision_ui.js"]
-    },
-    {
-      "consumer_id": "auction.research_summary",
-      "production": ["SYSTEM/Views/auction-real-estate-research.js"],
-      "evidence": ["SYSTEM/AI/Skills/prodigy-review/tests/auction/test_auction_ai_runtime_consumers.js", "SYSTEM/AI/Skills/prodigy-review/tests/auction/test_auction_ai_runtime_real_obsidian.js"]
-    },
-    {
-      "consumer_id": "auction.region_experience",
-      "production": ["SYSTEM/Views/region-experience-ai.js"],
-      "evidence": ["SYSTEM/AI/Skills/prodigy-review/tests/auction/test_region_experience_ai.js"]
     },
     {
       "consumer_id": "knowledge.source_batch",

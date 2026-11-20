@@ -208,7 +208,7 @@ function assertCatalogArtifacts(catalogArtifact, checksArtifact, exclusionsArtif
   const checkIds = new Set(checks.checks.map((check) => check.citation_id));
   assert.deepEqual(checkIds, catalogCitationIds);
   const claimSentinels = {
-    "launcher-workspaces": ["WORKSPACE_CONFIG", 'id: "auction"', 'id: "workout"', 'id: "reading"', 'id: "project"', 'id: "personal"'],
+    "launcher-workspaces": ["WORKSPACE_CONFIG", 'id: "workout"', 'id: "reading"', 'id: "project"', 'id: "personal"'],
     "knowledge-hub-mount": ["KnowledgeExplorerHub.render", "ProdigyHubLoader.mountWorkspace", "mountContext"],
     "brief-provider-default": ["mountKnowledgeExplorer", "options.briefService ||", "consumerRuntime", "root.ProdigyAIConsumerRuntime"],
     "brief-recovery-copy": ["statusCopy", "다시 시도"],

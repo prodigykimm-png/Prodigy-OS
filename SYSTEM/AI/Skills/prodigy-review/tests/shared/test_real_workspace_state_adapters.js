@@ -5,7 +5,7 @@ const assert = require("node:assert/strict");
 const test = require("node:test");
 const { RealObsidianHarness, snapshotProtected } = require("./real_obsidian_harness.js");
 
-const HUB_PATHS = { home: "HUB/00 Home.md", auction: "HUB/10 Auction.md" };
+const HUB_PATHS = { home: "HUB/00 Home.md" };
 
 async function runWorkspace(workspaceId, protectedSnapshot) {
   const harness = await RealObsidianHarness.start(`workspace-state-${workspaceId}`, { protectedSnapshot });
@@ -58,10 +58,9 @@ async function runWorkspace(workspaceId, protectedSnapshot) {
   }
 }
 
-test("Home and Auction each retain one real mount through the ordered state sequence in two isolated Obsidian sessions", { timeout: 600000 }, async () => {
+test("Home retains one real mount through the ordered state sequence in an isolated Obsidian session", { timeout: 600000 }, async () => {
   const protectedSnapshot = snapshotProtected();
   const home = await runWorkspace("home", protectedSnapshot);
-  const auction = await runWorkspace("auction", protectedSnapshot);
-  assert.deepEqual([home.workspaceId, auction.workspaceId], ["home", "auction"]);
-  assert.deepEqual([HUB_PATHS.home, HUB_PATHS.auction], ["HUB/00 Home.md", "HUB/10 Auction.md"]);
+  assert.equal(home.workspaceId, "home");
+  assert.equal(HUB_PATHS.home, "HUB/00 Home.md");
 });

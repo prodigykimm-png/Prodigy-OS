@@ -9,8 +9,8 @@
     "checks": [
       {
         "citation_id": "launcher-workspaces",
-        "excerpt_ref": "main:SYSTEM/Views/workspace-launcher-core.js#L28-L59",
-        "excerpt_hash": "69414f83f6adbcdff4f82ed9168012f6975bcad96f2efa000d02604d8dc878b1",
+        "excerpt_ref": "main:SYSTEM/Views/workspace-launcher-core.js#L28-L53",
+        "excerpt_hash": "121ec765ca77d56eeaf21d8dc23dc6ac338c6e09156b0f865ad41b7e163db844",
         "verifier": "node line-range hash spot check",
         "status": "verified",
         "disposition": "keep"
@@ -57,7 +57,7 @@
       },
       {
         "citation_id": "authoring-actions",
-        "excerpt_ref": "main:SYSTEM/Views/knowledge-authoring-hub-adapter.js#L143-L155",
+        "excerpt_ref": "main:SYSTEM/Views/knowledge-authoring-hub-adapter.js#L131-L143",
         "excerpt_hash": "cf9abacf86687934c1619ea93c4af8d80d869a43e8476101789e9bf347cb2c30",
         "verifier": "node line-range hash spot check",
         "status": "verified",

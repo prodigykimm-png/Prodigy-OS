@@ -964,7 +964,6 @@
    */
   const CREATABLE_TYPES = [
     Object.freeze({ id: "project", label: "프로젝트", type: "project", icon: "📁" }),
-    Object.freeze({ id: "auction", label: "경매", type: "auction_case", icon: "🏢" }),
     Object.freeze({ id: "reading", label: "독서", type: "reading", icon: "📖" }),
     Object.freeze({ id: "workout", label: "운동", type: "workout", icon: "💪" }),
     Object.freeze({ id: "people", label: "사람", type: "people", icon: "👤" }),
@@ -1044,13 +1043,6 @@
       }
       if (text.length <= 6 && !/\s/.test(text) && /[가-힣]{2,4}/.test(text) && !/(책|운동|경매|프로젝트)/.test(text)) {
         add("people", 15, "짧은 이름 형태입니다.");
-      }
-
-      // Auction
-      if (/(경매|입찰|낙찰|패찰|임장|감정가|최저가|타경|사건번호|법원|매각)/.test(text)
-        || /\d{4}\s*타경\s*\d+/.test(text)
-        || /(오피스텔|아파트|다가구|상가).{0,8}(경매|입찰)/.test(text)) {
-        add("auction", 50, "경매·입찰 관련 용어가 감지되었습니다.");
       }
 
       // Reading

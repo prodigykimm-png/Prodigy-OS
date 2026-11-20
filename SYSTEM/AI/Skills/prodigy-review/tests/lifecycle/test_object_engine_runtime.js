@@ -118,9 +118,9 @@ function main() {
     journalStatus: { status: "empty" },
     workoutSnapshot: { title: "W2D3", detail: "Leg" }
   });
-  assert.equal(cards2.length, 5);
-  const ac = cards2.find((c) => c.id === "auction");
-  assert.ok(ac.continue_target || ac.detail);
+  assert.equal(cards2.length, 4);
+  const pc = cards2.find((c) => c.id === "project");
+  assert.ok(pc.continue_target || pc.detail);
 
   // Morning brief context includes continue_by_workspace
   const brief = briefApi.buildMorningBriefContext({

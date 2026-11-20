@@ -7,9 +7,6 @@ const manifests = require("../../../../../Views/prodigy-ai-consumer-manifests.js
 const clientApi = require("../../../../../Views/prodigy-ai-client.js");
 
 const ACTIVE_CONSUMERS = [
-  "auction.decision_support",
-  "auction.region_experience",
-  "auction.research_summary",
   "journal.daily_reflection",
   "journal.monthly_validation",
   "journal.period_summary",
@@ -99,7 +96,7 @@ function structuredInput(overrides = {}) {
   };
 }
 
-test("consumer manifests cover exactly fifteen provider-neutral active consumers", () => {
+test("consumer manifests cover exactly twelve provider-neutral active consumers", () => {
   assert.deepEqual(manifests.list().map((entry) => entry.consumer_id), ACTIVE_CONSUMERS);
   manifests.list().forEach((manifest) => {
     assert.equal(manifests.validate(manifest).ok, true, manifest.consumer_id);

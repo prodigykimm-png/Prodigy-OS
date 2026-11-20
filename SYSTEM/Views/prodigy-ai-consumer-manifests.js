@@ -50,9 +50,6 @@
   }
 
   const registry = freeze({
-    "auction.decision_support": manifest("auction.decision_support", "mixed-private", "standing-grant-with-explicit-action"),
-    "auction.region_experience": manifest("auction.region_experience", "highly-private", "standing-grant-with-explicit-action"),
-    "auction.research_summary": manifest("auction.research_summary", "internal", "explicit-action"),
     "journal.daily_reflection": manifest("journal.daily_reflection", "highly-private", "standing-grant-with-explicit-action"),
     "journal.period_summary": manifest("journal.period_summary", "highly-private", "standing-grant-with-explicit-action"),
     "journal.monthly_validation": manifest("journal.monthly_validation", "highly-private", "standing-grant-with-explicit-action"),

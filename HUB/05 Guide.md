@@ -30,7 +30,6 @@ Home에서 할 수 있는 것:
 |---|---|---|
 | 오늘 한 일·배운 것·감정 | 저널 (Journal) | Daily 작성 → Evidence Block |
 | 읽은 책·아티클 정리 | 독서 (Reading) | 세션 기록 → 복기 |
-| 경매 물건 분석 | 경매 (Auction) | 사건 생성 → 권리·현장·입찰 |
 | 반복 관리할 책임 영역 | 프로젝트 (Project) | 프로젝트 또는 영역 생성 |
 | 운동 기록 | 운동 (Workout) | 세션 기록 |
 | 사람·관계 맥락 | 개인 (Personal) | 사람 추가 |
@@ -43,7 +42,7 @@ Home에서 할 수 있는 것:
 ## 핵심 흐름: 경험 → 지식 → 더 나은 판단
 
 ```text
-경험 (Daily·Reading·Auction·Workout)
+경험 (Daily·Reading·Workout)
   ↓
 성찰 (Journal Evidence Block)
   ↓
@@ -129,16 +128,6 @@ INBOX에 자료 넣기
 - **Monthly**: 반복된 Evidence에서 원칙 후보를 검증·승인
 
 AI는 Evidence를 정리하고 후보를 제안할 수 있지만, 저장·승인·승격은 항상 사람이 합니다.
-
----
-
-## 경매 (Auction)
-
-상태 흐름: `관찰 → 입찰 → 낙찰/유찰/포기 → 복기 → 보관`
-
-- 사건 생성: Home의 **+ 새 Object** 또는 경매 대시보드
-- 권리분석·시장분석·현장임장·입찰 준비는 각 카드에서 진행
-- 복기 완료 후 보관
 
 ---
 

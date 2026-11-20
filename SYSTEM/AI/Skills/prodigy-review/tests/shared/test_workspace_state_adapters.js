@@ -60,7 +60,7 @@ function installUI() {
 function fresh() { delete require.cache[require.resolve(MODULE)]; delete global.ProdigyWorkspaceStateAdapters; installUI(); return require(MODULE); }
 function fixture(workspaceId, generation, nonce, state, extra = {}) { return Object.assign({ workspaceId, generation, nonce, state }, extra); }
 
-for (const workspaceId of ["home", "auction"]) {
+for (const workspaceId of ["home"]) {
   test(`${workspaceId}: one mount owner transitions exclusively and disposes cleanly`, () => {
     const api = fresh();
     const adapter = api.createAdapter({ workspaceId, generation: 7, nonce: `${workspaceId}:mount` });
@@ -130,7 +130,7 @@ test("registry is closed and rejects duplicate, wrong-workspace, stale generatio
   const home = api.createAdapter({ workspaceId: "home", generation: 2, nonce: "initial" });
   api.register("home", home);
   assert.throws(() => api.register("home", api.createAdapter({ workspaceId: "home", generation: 2 })), /duplicate/);
-  assert.throws(() => api.register("auction", home), /exact/);
+  assert.throws(() => api.register("auction", home), /unsupported/, "the retired Auction workspace cannot register a state adapter");
   assert.throws(() => api.register("reading", home), /unsupported/);
   const claim = api.claim("home");
   const controller = api.createController({ workspaceId: "home", body: new Element("main"), claim });
@@ -141,13 +141,11 @@ test("registry is closed and rejects duplicate, wrong-workspace, stale generatio
   controller.dispose();
 });
 
-test("Home and Auction claim only a pre-registered exact adapter; normal mounts remain inert", () => {
+test("Home claims only a pre-registered exact adapter; normal mounts remain inert", () => {
   const navigation = fs.readFileSync(path.join(ROOT, "SYSTEM/Views/workspace-navigation.js"), "utf8");
   const home = fs.readFileSync(path.join(ROOT, "HUB/00 Home.md"), "utf8");
-  const auction = fs.readFileSync(path.join(ROOT, "HUB/10 Auction.md"), "utf8");
   const homeView = fs.readFileSync(path.join(ROOT, "SYSTEM/Views/home-view.js"), "utf8");
   assert.match(navigation, /stateAdapter[\s\S]*createController/);
   assert.match(home, /ProdigyWorkspaceStateAdapters\.claim\("home"\)/);
-  assert.match(auction, /ProdigyWorkspaceStateAdapters\.claim\("auction"\)/);
   assert.doesNotMatch(homeView, /home-state-fixtures|Home 표시 상태 범례/);
 });

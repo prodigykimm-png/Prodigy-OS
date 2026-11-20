@@ -66,8 +66,6 @@ function writeFixture(vaultRoot, relativePath, content) {
 function syntheticFixtures() {
   return Object.freeze({
     "DAILY/2026-08-01.md": "---\ntype: daily\ndate: 2026-08-01\n---\n# 합성 데일리\n\n실제 개인 정보가 없는 감사 fixture입니다.\n",
-    "PARA/PROJECTS/Auction/AUDIT-CASE.md": "---\ntype: auction_case\nid: AUDIT-CASE\nstatus: analysis\nregion_key: 부산광역시-중구\naddress: 부산광역시 중구 감사로 1\n---\n# 합성 경매 물건\n",
-    "PARA/RESOURCES/Auction Regions/부산광역시-중구.md": "---\ntype: auction_region\nregion_sido: 부산광역시\nregion_sigungu: 중구\nverification_status: verified\n---\n# 합성 지역\n",
     "PARA/RESOURCES/Reading/AUDIT-BOOK.md": "---\ntype: reading\ntitle: 합성 독서\nstatus: reading\n---\n# 합성 독서\n",
     "PARA/AREAS/Workout/AUDIT-WORKOUT.md": "---\ntype: workout\nstatus: planned\n---\n# 합성 운동\n",
     "PARA/PROJECTS/AUDIT-PROJECT.md": "---\ntype: project\nstatus: active\n---\n# 합성 프로젝트\n",

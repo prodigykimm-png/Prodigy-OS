@@ -289,8 +289,8 @@ function main() {
         engine_states: shared.engine_states
       });
       assert.equal(evalCount, afterBrief); // no additional evaluateObjects
-      assert.equal(cards.length, 5);
-      assert.ok(cards.some((c) => c.id === "project" || c.id === "auction"));
+      assert.equal(cards.length, 4);
+      assert.ok(cards.some((c) => c.id === "project"));
     } finally {
       engine.createRuntimeSession = originalSession2;
     }

@@ -226,13 +226,8 @@ function main() {
     workoutSnapshot: { title: "Week 2 Day 3", detail: "Leg Day" }
   });
 
-  assert.equal(cards.length, 5);
-  assert.deepEqual(cards.map((c) => c.id), ["auction", "workout", "reading", "project", "personal"]);
-  assert.equal(cards.find((c) => c.id === "auction").actionVerb, "계속");
-  assert.ok(
-    cards.find((c) => c.id === "auction").title.includes("김포")
-    || cards.find((c) => c.id === "auction").detail.includes("관리비")
-  );
+  assert.equal(cards.length, 4);
+  assert.deepEqual(cards.map((c) => c.id), ["workout", "reading", "project", "personal"]);
   assert.equal(cards.find((c) => c.id === "reading").actionVerb, "이어 읽기");
   assert.equal(cards.find((c) => c.id === "project").actionVerb, "계속");
   assert.equal(cards.find((c) => c.id === "workout").actionVerb, "시작");

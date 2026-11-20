@@ -309,15 +309,13 @@ function assertDesignDocBoundary(root) {
     "419 / 640 / 735 / 833 / 1023 / 1068 / 1440px",
     ".prodigy-full-bleed",
     ".prodigy-utility-card",
-    ".prodigy-configurator-chip",
-    "region-collection-health",
-    "region-decision-outcome"
+    ".prodigy-configurator-chip"
   ].filter((marker) => !design.includes(marker));
   assert.doesNotMatch(design, /planned visual target/i, ROOT_DESIGN_REL + " still describes the shipped alpha as planned");
   assert.deepEqual(
     missingDocMarkers,
     [],
-    ROOT_DESIGN_REL + " missing Region contract markers: " + missingDocMarkers.join(", ")
+    ROOT_DESIGN_REL + " missing contract markers: " + missingDocMarkers.join(", ")
   );
 
   assert.ok(exists(root, COMPAT_DESIGN_REL), "missing compatibility appendix: " + COMPAT_DESIGN_REL);

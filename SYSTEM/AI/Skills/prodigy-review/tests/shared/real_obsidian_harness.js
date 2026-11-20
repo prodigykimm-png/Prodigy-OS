@@ -18,11 +18,10 @@ const SUPPORTED_OBSIDIAN_IDENTITY = Object.freeze({
 });
 const LOOPBACK = "127.0.0.1";
 const HUBS = [
-  ["home", "HUB/00 Home.md"], ["auction", "HUB/10 Auction.md"],
+  ["home", "HUB/00 Home.md"],
   ["reading", "HUB/20 Reading.md"], ["workout", "HUB/30 Workout.md"],
   ["project", "HUB/40 Project.md"], ["knowledge", "HUB/50 Knowledge.md"],
   ["personal", "HUB/60 Personal.md"], ["journal", "HUB/70 Journal.md"],
-  ["region", "HUB/15 Region.md"],
 ];
 const VIEW_SOURCES = new Map(fs.readdirSync(path.join(ROOT, "SYSTEM/Views")).filter((name) => name.endsWith(".js")).map((name) => [`SYSTEM/Views/${name}`, fs.readFileSync(path.join(ROOT, "SYSTEM/Views", name), "utf8")]));
 const CSS_OWNER_CACHE = new Map();
@@ -516,7 +515,7 @@ const READING_CONTRACTS = Object.freeze({
   disabled: { expected: [{ scope: "document", selector: '.reading-manual-registration-modal button:disabled', min: 1, max: 1 }], forbidden: [{ scope: "document", selector: '.reading-manual-registration-modal [role="alert"]', max: 0 }] }
 });
 function buildDriverContract(workspaceId, state) {
-  if (["home", "auction"].includes(workspaceId)) return adapterContract(workspaceId, state);
+  if (workspaceId === "home") return adapterContract(workspaceId, state);
   if (workspaceId === "reading") return { applicable: true, driver: "reading-dashboard-controller", ...READING_CONTRACTS[state] };
   if (workspaceId === "workout") return { applicable: true, driver: "workout-published-controller", ...WORKOUT_CONTRACTS[state] };
   if (workspaceId === "project") return { applicable: true, driver: "project-wizard-controller", ...PROJECT_CONTRACTS[state] };
@@ -1426,7 +1425,7 @@ class RealObsidianHarness {
     if (workspaceId === "journal") {
       return this.evaluate(`(async()=>{const state=${JSON.stringify(state)},registry=window.__task13aFixtureRegistry,normal=window.__task13aJournalReview;if(state==='loading'){registry.settle('journal','periodRecords','resolve',[]);await window.__task13aJournalPending;delete window.__task13aJournalPending}if(state==='disabled')registry.settle('journal','reflectionProvider','reject','synthetic_cancelled');const modal=window.__task13aJournalReflection;if(modal){const opener=modal.openerEl;modal.close();await Promise.resolve();await Promise.resolve();if(document.querySelector('.prodigy-reflection-modal'))throw new Error('TASK13A_JOURNAL_MODAL_NOT_CLOSED');if(!window.__task13aJournalFocusVerified)throw new Error('TASK13A_JOURNAL_FOCUS_NOT_RESTORED');delete window.__task13aJournalFocusVerified;if(modal.classificationCleanup)throw new Error('TASK13A_CONNECTOR_PROGRESS')}delete window.__task13aJournalReflection;if(window.__task13aJournalProviderOriginals){const saved=window.__task13aJournalProviderOriginals;window.DailyReflectionAI.generateProposal=saved.generate;window.ProjectWorkflowDraftService.loadProviderConfig=saved.config;if(window.DailyReflectionAI.generateProposal!==saved.generate||window.ProjectWorkflowDraftService.loadProviderConfig!==saved.config)throw new Error('TASK13A_PROVIDER_IDENTITY_NOT_RESTORED');delete window.__task13aJournalProviderOriginals}registry.configure('journal','review',{nonce:'journal:reset:'+state+':review',kind:'resolve',value:normal});registry.configure('journal','recent',{nonce:'journal:reset:'+state+':recent',kind:'resolve',value:[]});if(window.__task13aJournalPeriod.getSelected()!=='daily')await window.__task13aJournalPeriod.select('daily');if(window.__task13aJournalDashboard)await window.__task13aJournalDashboard.refresh('2026-08-11');const pending=registry.pending().filter(item=>item.key.startsWith('journal:'));if(pending.length)throw new Error('TASK13A_PENDING_DEFERRED:'+JSON.stringify(pending));return{ok:true,pending:0,focusRestored:true,providerRestored:true}})()`);
     }
-    if ((workspaceId === "home" || workspaceId === "auction") && state === "error-recovery") {
+    if (workspaceId === "home" && state === "error-recovery") {
       await this.evaluate(`(()=>{const workspaceId=${JSON.stringify(workspaceId)};window.__task13aAdapterRecoverySignal=new Promise((resolve,reject)=>{let settled=false;const cleanup=()=>{document.removeEventListener('prodigy-workspace-state-settled',onSettled,true);document.removeEventListener('focusin',onFocus,true);clearTimeout(guard)},onFocus=event=>{const owner=event.target&&event.target.closest&&event.target.closest('[data-prodigy-state-owner="'+CSS.escape(workspaceId)+'"]');if(!settled||!owner)return;cleanup();resolve({workspaceId,eventBeforeTrigger:true,state:'normal',focusOwner:owner.getAttribute('data-prodigy-state-owner'),tabindex:owner.getAttribute('tabindex')})},onSettled=event=>{const detail=event.detail||{};if(detail.workspaceId!==workspaceId||detail.state!=='normal')return;settled=true;document.addEventListener('focusin',onFocus,true)};document.addEventListener('prodigy-workspace-state-settled',onSettled,true);const guard=setTimeout(()=>{cleanup();reject(new Error('TASK13A_ADAPTER_RECOVERY_FOCUS_TIMEOUT'))},5000)});return true})()`);
       await this.renderedClick(`.prodigy-app-shell[data-workspace-id="${workspaceId}"] .prodigy-required-recovery button`, "다시 시도");
       const receipt = await this.evaluate("window.__task13aAdapterRecoverySignal");

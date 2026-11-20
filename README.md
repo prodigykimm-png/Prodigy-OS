@@ -28,7 +28,7 @@ Humans decide.
 
 - **Human First**: 운영체제의 주인은 항상 사람입니다. AI는 조치와 요약을 제안할 뿐 최종 승인과 결정은 인간이 내립니다.
 - **Capture First**: 모든 기록은 3초 이내에 📥 Inbox에서 빠르고 심플하게 시작합니다. 폴더나 속성 분류는 AI가 사후에 처리합니다.
-- **Object First**: 기본 관리 단위는 일반 텍스트 노트가 아니라 독립적인 속성을 지닌 Object(경매 사건, 프로젝트, 지식 등)입니다.
+- **Object First**: 기본 관리 단위는 일반 텍스트 노트가 아니라 독립적인 속성을 지닌 Object(프로젝트, 독서, 지식 등)입니다.
 - **Data First (SSoT)**: YAML Property는 유일한 진실의 원천입니다. 계산을 통해 도출 가능한 2차 값은 중복하여 물리적으로 저장하지 않고 대시보드에서 실시간 계산합니다.
 - **Decision First**: 대시보드는 정적인 분석 차트의 나열이 아니라, "오늘 당장 무엇을 행동해야 하는가"를 가이드하는 Operational Workspace입니다.
 
@@ -63,7 +63,6 @@ Decision (Human Action)
 Prodigy OS/ (Vault Root)
 ├── HUB/
 │   ├── 00 Home.md    ← 네비게이션 허브 (워크스페이스 런처)
-│   ├── 10 Auction.md ← 경매 도메인 작업 공간 (Operational Workspace)
 │   ├── 20 Reading.md ← 독서 도메인 작업 공간
 │   ├── 30 Workout.md ← 운동 도메인 작업 공간
 │   ├── 40 Project.md ← 프로젝트 도메인 작업 공간

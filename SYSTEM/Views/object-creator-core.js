@@ -260,7 +260,6 @@
       people: "사람 만들기",
       reading: "독서 Object 만들기",
       workout: "운동 워크스페이스 열기",
-      auction: "경매 워크스페이스 열기",
       knowledge: "지식 메모 만들기",
       journal: "저널 열기"
     };
@@ -349,19 +348,6 @@
         message: title
           ? `운동 워크스페이스를 열었습니다. 힌트: ${title}`
           : "운동 워크스페이스를 열었습니다."
-      };
-    }
-
-    // Auction → existing Auction workspace (templates live there)
-    if (id === "auction") {
-      await openPath(host, "HUB/10 Auction.md");
-      return {
-        ok: true,
-        deferred: true,
-        path: "HUB/10 Auction.md",
-        message: title
-          ? `경매 워크스페이스를 열었습니다. 힌트: ${title}`
-          : "경매 워크스페이스를 열었습니다."
       };
     }
 
@@ -515,12 +501,6 @@
         path: p.path,
         type: "project",
         label: "프로젝트"
-      })))
-      .concat((ctx.auctions || []).map((a) => ({
-        title: a.name || a.title,
-        path: a.path,
-        type: "auction_case",
-        label: "경매"
       })))
       .concat((ctx.reading || []).map((r) => ({
         title: r.title || r.name,

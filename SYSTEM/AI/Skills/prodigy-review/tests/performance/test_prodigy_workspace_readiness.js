@@ -47,10 +47,10 @@ function testTimerCannotSatisfyReadiness() {
 }
 
 function testSyncPendingAndUnavailableReasons() {
-  const pending = readiness.evaluateReadiness("region", {
+  const pending = readiness.evaluateReadiness("knowledge", {
     status: "sync-pending",
     settled: false,
-    enabledAction: "region.open"
+    enabledAction: "knowledge.open"
   });
   assert.equal(pending.ready, false);
   assert.equal(pending.reasonCode, "SYNC_PENDING");
@@ -69,8 +69,8 @@ function testExactActionIsRequired() {
   assert.equal(mismatch.ready, false);
   assert.equal(mismatch.reasonCode, "ACTION_MISMATCH");
 
-  const disabled = readiness.evaluateReadiness("auction", state("auction", "deterministic", {
-    enabledAction: { id: "auction.open", enabled: false }
+  const disabled = readiness.evaluateReadiness("reading", state("reading", "deterministic", {
+    enabledAction: { id: "reading.open", enabled: false }
   }));
   assert.equal(disabled.ready, false);
   assert.equal(disabled.reasonCode, "ACTION_DISABLED");
@@ -94,12 +94,10 @@ function testSelectedJournalPeriodsAndSeparateSiteVisit() {
   }));
   assert.equal(monthly.ready, true);
 
-  const auction = readiness.evaluateReadiness("auction", state("auction"));
-  const siteVisit = readiness.evaluateReadiness("auction.site_visit", state("auction.site_visit"));
-  assert.equal(auction.ready, true);
-  assert.equal(siteVisit.ready, true);
-  assert.notEqual(auction.selector, siteVisit.selector);
-  assert.notEqual(auction.predicateVersion, siteVisit.predicateVersion);
+  for (const retired of ["auction", "auction.site_visit", "site_visit", "region"]) {
+    const result = readiness.evaluateReadiness(retired, { status: "empty", settled: true, enabledAction: `${retired}.open` });
+    assert.equal(result.reasonCode, "INVALID_SELECTOR", `${retired} is retired`);
+  }
 }
 
 function testDeferredSurfacesRequireExplicitActivation() {
@@ -132,7 +130,7 @@ function testAllSelectorsAndObservableReader() {
   });
   const results = readiness.evaluateWorkspaceReadiness(source);
   assert.deepEqual(Object.keys(results), readiness.SELECTORS);
-  assert.equal(results["auction.site_visit"].ready, true);
+  assert.equal(Object.hasOwn(results, "auction.site_visit"), false);
   assert.equal(results["personal.places"].reasonCode, "DEFERRED_SURFACE");
 
   let current = state("home");

@@ -381,46 +381,9 @@
 ) {
   overflow-y: auto !important;
 }
-.prodigy-app-shell[data-workspace-id="auction"] {
-  display: flex !important;
-  flex-direction: column !important;
-  height: calc(100vh - var(--header-height, 48px) - 20px) !important;
-  max-height: calc(100vh - var(--header-height, 48px) - 20px) !important;
-  overflow: hidden !important;
-}
-.prodigy-app-shell[data-workspace-id="auction"] > .prodigy-workspace-bar {
-  flex: 0 0 auto !important;
-}
-.prodigy-app-shell[data-workspace-id="auction"] > .prodigy-context-bar {
-  flex: 0 0 auto !important;
-}
-.prodigy-app-shell[data-workspace-id="auction"] > .prodigy-app-shell-body {
-  flex: 1 1 0% !important;
-  min-height: 0 !important;
-  max-height: 100% !important;
-  overflow-y: auto !important;
-  overflow-x: hidden !important;
-  overscroll-behavior-y: contain !important;
-  -webkit-overflow-scrolling: touch !important;
-  scrollbar-width: thin;
-  scrollbar-gutter: auto;
-}
-.prodigy-app-shell[data-workspace-id="auction"] > .prodigy-app-shell-body::-webkit-scrollbar {
-  width: 8px;
-  height: 8px;
-  background: transparent;
-}
-.prodigy-app-shell[data-workspace-id="auction"] > .prodigy-app-shell-body::-webkit-scrollbar-thumb {
-  background: var(--ke-color-border, var(--background-modifier-border));
-  border-radius: 9999px;
-}
-.prodigy-app-shell[data-workspace-id="auction"] > .prodigy-app-shell-body::-webkit-scrollbar-thumb:hover {
-  background: var(--ke-color-muted, var(--text-muted));
-}
 .prodigy-app-shell:is([data-tier="compact"],[data-tier="medium"]):is(
   [data-workspace-id="workout"],
-  [data-workspace-id="personal"],
-  [data-workspace-id="region"]
+  [data-workspace-id="personal"]
 ) {
   grid-template-rows: auto auto auto;
   max-block-size: none;
@@ -428,8 +391,7 @@
 }
 .prodigy-app-shell:is([data-tier="compact"],[data-tier="medium"]):is(
   [data-workspace-id="workout"],
-  [data-workspace-id="personal"],
-  [data-workspace-id="region"]
+  [data-workspace-id="personal"]
 ) > .prodigy-app-shell-body {
   overflow: visible;
   padding-block-end: 0;
@@ -474,8 +436,7 @@
 }
 .prodigy-app-shell[data-tier="wide"]:is(
   [data-workspace-id="workout"],
-  [data-workspace-id="personal"],
-  [data-workspace-id="region"]
+  [data-workspace-id="personal"]
 ) {
   max-block-size: calc(100dvb - var(--header-height, 40px));
 }
@@ -493,8 +454,7 @@
 .markdown-preview-view.prodigy-hub-note:has(
   .prodigy-app-shell[data-tier="wide"]:is(
     [data-workspace-id="workout"],
-    [data-workspace-id="personal"],
-    [data-workspace-id="region"]
+    [data-workspace-id="personal"]
   )
 ) {
   overflow-y: hidden;
@@ -557,7 +517,6 @@
 }
 @media (max-width: 419px) {
   .prodigy-app-shell { --prodigy-hero-size: 28px; }
-  .prodigy-app-shell[data-workspace-id="auction"] > .prodigy-workspace-bar,
   .prodigy-app-shell[data-workspace-id="reading"] > .prodigy-workspace-bar {
     flex-direction: column;
     align-items: stretch;
@@ -725,7 +684,7 @@
     const contextOptions = opts.context || {};
     const contextItems = contextOptions.items || [];
     const contextActions = contextOptions.actions || [];
-    const inlineContext = opts.workspaceId !== "home" && opts.workspaceId !== "auction" && contextItems.length === 0 && contextActions.length > 0;
+    const inlineContext = opts.workspaceId !== "home" && contextItems.length === 0 && contextActions.length > 0;
     const tierScheme = (designTokens() || {}).CONTAINER_TIERS;
     const initialTier = tierForWidth(measuredWidth(owner) || measuredWidth(container), tierScheme);
     const shell = container.createEl("section", { attr: { class: "prodigy-app-shell", "data-workspace-id": opts.workspaceId || "", "data-context-placement": inlineContext ? "inline" : "stacked", "data-tier": initialTier, style: shellVariables() } });

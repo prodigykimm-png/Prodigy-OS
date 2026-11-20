@@ -200,54 +200,12 @@ Workspace UI 상태는 schema `v1`로 분리한다. `prodigy.ui.workspace-state.
 - Long-running actions disable repeat submission while preserving form state on AI or Todoist failure.
 - Generated IDs remain machine-owned and are not presented as ordinary user input.
 
-### Auction bid sheet
-
-- `auction-bid-sheet` is the single-auction execution surface opened from an Auction Card. It mirrors the paper bid form's information order without copying its visual skin: court/date, case context, exact won amounts, verification checks, then one confirmation action.
-- The sheet is one bordered surface with divider rows, not nested court/card/packet containers. It never renders the Decision Packet or result capture inside the bid-entry flow.
-- `my_bid_price` prefers an existing actual bid and otherwise starts from `expected_bid`; `bid_deposit` prefers the stored value and otherwise starts from `minimum_bid / 10`. Both remain editable and render with thousands separators while storing numeric won values.
-- Wide layout may pair fields in two columns. Narrow layout uses one readable column, 44px inputs and actions, no horizontal scrolling, and a footer action that remains reachable without overlapping content.
-- The bidder address is an editable user preference loaded from `SYSTEM/PRIVATE/auction-bidder-profile.local.json`; it never reuses the Auction Object's property address. Other bidder identity fields are not inferred.
-
-### Auction today list
-
-- `auction-today-list` opens from the Bid Calendar's `오늘 입찰 목록` action and always uses the device's current local date, independent of the calendar's browsed month or selected date.
-- It renders only `auction_case` Objects whose `status` is `bidding` and whose `auction_datetime` date is today. It never mixes site visits, reviews, past cases, or future cases into the list.
-- The list reuses the canonical Auction Card. Its case action is labeled `입찰표 열기` and opens the single-case `auction-bid-sheet`; the former multi-case Day Runner is not nested in this route.
-- Empty state copy names the scope explicitly: `오늘 예정된 입찰이 없습니다.` Narrow controls retain the 44px touch target and wrap without horizontal overflow.
-
-### Region experience intake modal
-
-- `region-experience-modal` is the reusable, Obsidian-native intake primitive for one already-existing `auction_region`. It preserves a caller's focus-return control and opens and cancels without provider or vault work. It selects an available canonical Region by default; Korean invalid-region recovery appears only after an invalid action.
-- Its review shell owns the body scroll. `region-experience-review-footer` remains sticky at the modal bottom and contains the explicit `Evidence 승인·반영` action; it is disabled while busy or without selected Evidence. After Evidence is saved, Region reflection and Knowledge candidate saving remain separate, explicit approvals and never run automatically.
-
 ### LLMWiki knowledge detail modal
 
 - `llmwiki-knowledge-detail-modal` opens one read-only knowledge result from `LLMWiki 탐색` without replacing or duplicating the result list. The invoking result remains the focus-return target.
 - The modal uses the native Obsidian dialog lifecycle: Escape, the native close control, backdrop dismissal, and the explicit `닫기` action all close the same surface. Result buttons expose `aria-haspopup="dialog"` and their expanded state.
 - The modal header owns trust, domain, title, and source path. Its body is the sole modal scroll owner and renders loading, ready, empty, stale, and error states without enabling writes or provider calls.
 - Wide and compact layouts reuse semantic surfaces, borders, type, spacing, the 44px touch target, Korean/CJK wrapping, visible focus, and reduced-motion rules. No inline detail pane remains beside the result list.
-
-### Region decision popup
-
-- `region-collection-health` is a compact status band, not a score. It shows canonical Region coverage, the selected Region's latest metrics month and run count, and explicit missing, stale, or repeated-month warnings without changing any Region Object.
-- `region-decision-outcome` places the current Auction's human-authored judgement beside canonical `auction_outcome` history for the exact same 시군구. `region_dong` remains item context; district-only values are labeled `구 기준`.
-- Lifecycle-only `won` / `lost` / `skipped` records are labeled as pending legacy results and never enter outcome counts or bid-rate calculations. Small samples are identified explicitly, and the surface never emits a region score, recommendation, forecast, or suggested bid.
-- At widths up to 640px fields and actions become one column; review-footer controls use a one-column grid with `var(--ke-space-3)` visible gaps and at least `var(--ke-touch-target)` height. Korean text uses the shared CJK wrapping contract, focus remains visibly outlined, and reduced-motion users receive no nonessential transition.
-
-### Region source command guide
-
-- `region-source-command` is the full-width, read-only command surface for preparing an official source collection. It requires an explicit reference period and provider-published UTC timestamp, never infers either value, and only exposes the command after validation.
-- The command surface remains secondary to Region comparison, uses the existing Explorer control tokens, and spans the compact panel width so an absolute Vault path remains reviewable. Its `focus-visible` outline and `is-error` status use the shared accent/error aliases.
-- The Hub action only prepares or copies a command. Network dispatch, process execution, raw-ledger writes, and Region Object changes remain outside the Obsidian view.
-- `region-source-evidence` is a compact provenance badge on each covered Region row. It reports only a verified, projection-ready ledger generation and keeps source values out of the existing Region metric cards.
-
-### Auction–Region decision surfaces
-
-- `auction-decision-board` is the single card-level entry point for regional context. It keeps the Auction card's address, price, status, and user judgement out of the board when they are already visible on the card; the board adds only the four neutral questions `거래·가격`, `임대·수요`, `공급·생활환경`, and `경매 사례·미시 입지`, with at most three traceable facts per question.
-- `auction-research-attention` is conditional chrome. A healthy source package stays quiet on the card; missing, stale, failed, identifier-required, or selection-required research exposes a compact `조사 자료` action. The action reports provider state and never invents an auction outcome from an elapsed date.
-- `region-detail-groups` is a fixed three-group detail surface: `판단 맥락`, `지역 근거`, and `사례·임장`. Existing evidence sections remain nested under their responsible group, and connected Auction rows remain read-only drill-downs with exact source paths.
-- `region-comparison` groups comparison fields by decision question and retains each selected Region as a column. Wide layouts use side-by-side columns; compact layouts preserve the columns inside a local horizontal scroller. Each column carries its own 기준일 and 검증 상태, and the surface does not calculate rank, delta, score, baseline, or recommendation.
-- `auction-region-focus-handoff` carries a selected Auction path for one session only. The Auction Hub consumes it once, applies the existing district filter, opens a collapsed status section if needed, and focuses the exact card; if no matching card is rendered, it shows a Korean recovery notice and clears the request.
 
 ### Workout health tabs
 
@@ -282,7 +240,6 @@ Workspace UI 상태는 schema `v1`로 분리한다. `prodigy.ui.workspace-state.
 - 둘이 충돌하면 Prodigy OS의 정보 구조, 사용자 흐름, 도메인 의미는 보존하되, 그것을 표현하는 화면은 macOS/iOS/iPadOS 기본 앱의 toolbar, source list, grouped rows, pane transition, typography, spacing, color, selection, button hierarchy를 최대한 충실하게 사용한다.
 - Apple 유사성을 높인다는 이유로 Morning Brief, Focus, 승인 흐름, Object 근거, Evidence·Reality·Judgement·Learning·Knowledge 연결, 다음 행동을 숨기거나 축소하거나 제거하지 않는다.
 - 화면 단순화는 핵심 정보를 없애는 작업이 아니라, Prodigy OS의 핵심 브리핑 → 판단 대상 → 근거 → 다음 행동 순서를 더 빠르게 읽게 만드는 작업이다.
-- Auction에서는 `주요 브리핑`, canonical Auction Card, Bid Calendar가 모두 핵심이다. 카드 가시성을 높이더라도 브리핑을 접거나 밀어내지 않고, 브리핑을 강조하더라도 카드와 달력의 판단·실행 기능을 약화하지 않는다.
 - 최종 시각 검토는 두 질문을 모두 통과해야 한다. 먼저 “이 화면만 보고 오늘 무엇을 판단하고 무엇을 해야 하는지 알 수 있는가”를 확인하고, 이어서 “custom Obsidian dashboard가 아니라 Apple 기본 앱처럼 보이고 작동하는가”를 독립적으로 확인한다. 어느 하나만 통과하면 실패다.
 
 ### 13.1 공식 Apple 요구 vs Prodigy 프로젝트 기본값
@@ -304,8 +261,6 @@ Workspace UI 상태는 schema `v1`로 분리한다. `prodigy.ui.workspace-state.
 
 - 모든 Hub는 **window toolbar → continuous source list → list/detail content** 순서로 읽힌다. Markdown 제목, AppShell 제목, 화면 본문 제목을 중복하지 않으며 AppShell만 workspace title과 toolbar action을 소유한다.
 - **Home**은 macOS Home·Reminders 계열의 **source list + grouped rows** 문법이다. Morning Brief→승인된 Focus→한 개 primary action의 단일 서사를 유지하되, 반복 콘텐츠는 rounded card가 아니라 separator가 있는 row/group으로 렌더링한다.
-- **Auction**은 Reminders·Notes 계열의 **source list + auction list + selected detail** 문법이다. Today source list는 현재 범위를 선택하고, canonical Auction Card는 독립 list item 경계를 유지하며, 선택된 판단과 작업만 detail pane에 나타난다.
-- Auction의 **목록과 달력은 동일 문서의 위아래 목적지가 아니라 서로 배타적인 pane scene**이다. `홈 | 달력` 선택은 active scene을 바꾸고, sidebar·필터·선택 상태는 유지하며, 모바일에서는 scene이 전체 content region을 소유한다.
 - 장면 안에서 surface 경계는 정보 책임을 따라야 한다. source list는 하나의 연속 material, 반복 정보는 row separator, 입력·오류·독립 Auction Card만 bounded container를 사용한다. 카드 안에 다시 일반 카드를 중첩하지 않는다.
 - Hub는 Obsidian Default theme를 repository baseline으로 하며, Action Blue만 product accent family다. raw hex는 `design-tokens.js`와 이 문서에서만 선언한다.
 
