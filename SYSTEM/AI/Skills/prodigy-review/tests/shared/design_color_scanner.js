@@ -16,7 +16,6 @@ const fs = require("node:fs");
 const path = require("node:path");
 
 const TOKENS_REL = "SYSTEM/Views/design-tokens.js";
-const REGION_POPUP_REL = "SYSTEM/Views/region-intelligence-popup-view.js";
 const ROOT_DESIGN_REL = "DESIGN.md";
 const COMPAT_DESIGN_REL = "SYSTEM/docs/DESIGN.md";
 
@@ -46,45 +45,16 @@ const VALUE_HEADER_CELLS = Object.freeze(["값", "value", "색상값", "hex"]);
 
 /** Regenerate only for an intended removal, via the test's `--print-baseline`. */
 const LEGACY_RAW_HEX_BASELINE = Object.freeze({
-  "SYSTEM/Views/auction-day-view.js": [],
   "SYSTEM/Views/reading-card.js": []
 });
 
 const LEGACY_RAW_FUNCTION_BASELINE = Object.freeze({
-  "SYSTEM/Views/auction-day-view.js": [],
-  "SYSTEM/Views/bid-calendar-view.js": [],
   "SYSTEM/Views/prodigy-doctor.js": [
     "rgba(239,68,68,0.1)",
     "rgba(34,197,94,0.1)"
   ],
   "SYSTEM/Views/reading-card.js": []
 });
-
-const REGION_REQUIRED_MARKERS = Object.freeze([
-  "region-collection-health",
-  "region-decision-outcome",
-  "region-decision-row",
-  "region-outcome-summary",
-  "region-outcome-note",
-  "region-trust-badges"
-]);
-
-const REGION_FORBIDDEN_MARKERS = Object.freeze([
-  "region-score",
-  "region_score",
-  "regionScore",
-  "region-recommendation",
-  "recommendation_label",
-  "recommendedBid",
-  "recommended_bid",
-  "suggested-bid",
-  "suggested_bid",
-  "suggestedBid",
-  "forecast-price",
-  "forecast_price",
-  "forecastPrice",
-  "priceForecast"
-]);
 
 function readText(root, relPath) {
   return fs.readFileSync(path.join(root, relPath), "utf8");
@@ -283,20 +253,6 @@ function assertSharedPresentationResiduals(root, overrides = {}) {
   assert.deepEqual(offenders, [], "shared presentation residual violations:\n  " + offenders.join("\n  "));
 }
 
-function assertRegionContractMarkers(root) {
-  assert.ok(
-    exists(root, REGION_POPUP_REL),
-    "Region popup source absent, failing closed: " + REGION_POPUP_REL
-  );
-  const content = readText(root, REGION_POPUP_REL);
-
-  const missing = REGION_REQUIRED_MARKERS.filter((marker) => !content.includes(marker));
-  assert.deepEqual(missing, [], "Region popup missing required markers: " + missing.join(", "));
-
-  const present = REGION_FORBIDDEN_MARKERS.filter((marker) => content.includes(marker));
-  assert.deepEqual(present, [], "Region popup contains forbidden markers: " + present.join(", "));
-}
-
 /** Delegation rule: pointer + bounded exception allowed, duplicated token values never. */
 function assertDesignDocBoundary(root) {
   assert.ok(exists(root, ROOT_DESIGN_REL), "missing canonical UI contract: " + ROOT_DESIGN_REL);
@@ -356,7 +312,6 @@ function runContract(root) {
   const chrome = assertCommonChromeIsTokenClean(root, files);
   assertThemeAliasesAllowed(root, chrome);
   assertSharedPresentationResiduals(root);
-  assertRegionContractMarkers(root);
   assertDesignDocBoundary(root);
   return { files: files.length, chrome: chrome.length };
 }
@@ -365,9 +320,6 @@ module.exports = {
   COMPAT_DESIGN_REL,
   LEGACY_RAW_FUNCTION_BASELINE,
   LEGACY_RAW_HEX_BASELINE,
-  REGION_FORBIDDEN_MARKERS,
-  REGION_POPUP_REL,
-  REGION_REQUIRED_MARKERS,
   ROOT_DESIGN_REL,
   SHARED_PRESENTATION_RESIDUALS,
   TOKENS_REL,

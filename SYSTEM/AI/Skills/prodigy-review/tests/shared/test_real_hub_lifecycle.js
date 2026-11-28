@@ -409,9 +409,9 @@ test("exact-signal guards reject with labels and clear timers on every settlemen
   assert.equal(rejected.guardActive(), false, "signal rejection must clear its failure guard");
 });
 
-test("the frozen oracle independently binds all eight production blocks and renderer callbacks", async (t) => {
+test("the frozen oracle independently binds all seven production blocks and renderer callbacks", async (t) => {
   assert.equal(BLOCK_FIXTURE.schemaVersion, 1);
-  assert.equal(HUBS.length, 8);
+  assert.equal(HUBS.length, 7);
   let executableBlockCount = 0;
   for (const entry of HUBS) {
     const source = fs.readFileSync(path.join(ROOT, entry.hubPath), "utf8");
@@ -428,7 +428,7 @@ test("the frozen oracle independently binds all eight production blocks and rend
     });
   }
   assert.equal(executableBlockCount, BLOCK_FIXTURE.currentExecutableBlockCount, "exact current production executable block count");
-  assert.equal(new Set(HUBS.map((entry) => entry.blockSha256)).size, 8, "raw production block hashes must be distinct");
+  assert.equal(new Set(HUBS.map((entry) => entry.blockSha256)).size, 7, "raw production block hashes must be distinct");
 });
 
 test("exact Home dataviewjs bootstrap mounts compact Home through every supported app injection path", async (t) => {
@@ -586,7 +586,7 @@ test("Home layout-change disposes when Obsidian detaches before a DOM removal ob
   } finally { runtime.shutdown(); }
 });
 
-test("all eight production Hub catches preserve the structured required-module recovery surface", async (t) => {
+test("all seven production Hub catches preserve the structured required-module recovery surface", async (t) => {
   for (const entry of HUBS) {
     await t.test(entry.workspaceId, async () => {
       const runtime = createRuntime(entry, "missing-required");
@@ -755,7 +755,7 @@ test("Home required recovery supports Enter, Space, and duplicate-click CAS remo
   });
 });
 
-test("all eight production Hub catches retain generic safe fallback for unexpected renderer errors", async (t) => {
+test("all seven production Hub catches retain generic safe fallback for unexpected renderer errors", async (t) => {
   for (const entry of HUBS) {
     await t.test(entry.workspaceId, async () => {
       const runtime = createRuntime(entry, "app-shell-failure");
@@ -768,7 +768,7 @@ test("all eight production Hub catches retain generic safe fallback for unexpect
   }
 });
 
-test("all eight production Hub blocks use the actual loader/navigation/AppShell lifecycle without resource growth", async (t) => {
+test("all seven production Hub blocks use the actual loader/navigation/AppShell lifecycle without resource growth", async (t) => {
   const observed = {};
   for (const entry of HUBS) {
     const { workspaceId } = entry;

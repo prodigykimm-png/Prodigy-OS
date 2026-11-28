@@ -181,7 +181,6 @@ function main() {
   // --- Cross-object linking field on templates ---
   for (const file of [
     "SYSTEM/TEMPLATE/FORMAT/template_project.md",
-    "SYSTEM/TEMPLATE/FORMAT/template_auction_case.md",
     "SYSTEM/TEMPLATE/FORMAT/template_reading.md",
     "SYSTEM/TEMPLATE/FORMAT/template_daily_note.md"
   ]) {

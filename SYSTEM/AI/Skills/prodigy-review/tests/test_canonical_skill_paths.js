@@ -14,7 +14,7 @@ const adapters = fs.readdirSync(DISCOVERY_ROOT, { withFileTypes: true })
 
 assert.ok(adapters.length > 0);
 assert.deepEqual(
-  ["prodigy-auction-brief", "prodigy-auction-region-research", "prodigy-daily-reflection"].every((skillName) => adapters.includes(skillName)),
+  ["prodigy-daily-reflection"].every((skillName) => adapters.includes(skillName)),
   true,
   "baseline discovery adapters must remain present"
 );

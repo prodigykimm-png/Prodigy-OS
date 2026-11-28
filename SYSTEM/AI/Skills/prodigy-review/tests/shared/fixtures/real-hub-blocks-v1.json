@@ -1,6 +1,6 @@
 {
   "schemaVersion": 1,
-  "currentExecutableBlockCount": 38,
+  "currentExecutableBlockCount": 26,
   "entries": [
     {
       "workspaceId": "home",
@@ -14,20 +14,6 @@
       "renderer": {
         "identity": "home",
         "sentinel": "home: async (mountContext) => {"
-      }
-    },
-    {
-      "workspaceId": "auction",
-      "hubPath": "HUB/10 Auction.md",
-      "executableBlockCount": 12,
-      "executableBlock": {
-        "ordinal": 1,
-        "language": "js-engine"
-      },
-      "blockSha256": "fc53f16e9ace27ff4b2d7092c21891d57e2b7381bdbe3349783fb2ec069ae05b",
-      "renderer": {
-        "identity": "auction",
-        "sentinel": "renderers: { auction: async (mountContext) => {"
       }
     },
     {

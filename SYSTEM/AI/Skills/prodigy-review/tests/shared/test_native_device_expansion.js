@@ -50,42 +50,6 @@ test("iPad Home keeps the briefing full width and the workspace dock at the bott
   );
 });
 
-test("iPad Auction expands the briefing full width and stacks status counts beneath it", () => {
-  const styles = read("SYSTEM/Views/auction-hub-styles.js");
-  assert.match(
-    styles,
-    /\.markdown-preview-view\.prodigy-hub-note:has\(\.prodigy-app-shell\[data-tier="medium"\]\) \.auction-hub-section\.auction-hub-today\s*\{\s*display:\s*block;/
-  );
-  assert.match(
-    styles,
-    /\.markdown-preview-view\.prodigy-hub-note:has\(\.prodigy-app-shell\[data-tier="wide"\]\)[\s\S]*?\.auction-hub-section\.auction-hub-today[\s\S]*?grid-template-columns:\s*260px\s+minmax\(0,\s*1fr\)/
-  );
-  assert.match(
-    styles,
-    /\.markdown-preview-view\.prodigy-hub-note:has\(\.prodigy-app-shell\[data-tier="compact"\]\)[\s\S]*?\.auction-hub-stat-grid\s*\{[\s\S]*?grid-template-columns:\s*1fr/
-  );
-  assert.match(
-    styles,
-    /\.prodigy-app-shell\[data-tier="medium"\] \.auction-native-sidebar\s*\{[\s\S]*?grid-template-columns:\s*repeat\(2,\s*minmax\(0,\s*1fr\)\)/
-  );
-  assert.match(
-    styles,
-    /\.auction-native-detail-pane \.auction-native-sidebar\s*\{[\s\S]*?grid-template-columns:\s*minmax\(0,\s*1fr\)/
-  );
-  assert.match(
-    styles,
-    /\.prodigy-app-shell\[data-tier="medium"\] \.auction-native-home\s*\{[\s\S]*?grid-template-columns:\s*1fr/
-  );
-  assert.match(
-    styles,
-    /\.auction-hub-stat-row\s*\{[\s\S]*?word-break:\s*keep-all/
-  );
-  assert.match(
-    styles,
-    /\.auction-hub-stat-row > \*\s*\{[\s\S]*?overflow-wrap:\s*normal[\s\S]*?word-break:\s*keep-all/
-  );
-});
-
 test("responsive AppShell actions remain borderless accent controls", () => {
   const shell = read("SYSTEM/Views/prodigy-app-shell.js");
   assert.match(

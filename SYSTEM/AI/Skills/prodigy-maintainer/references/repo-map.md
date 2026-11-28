@@ -19,7 +19,6 @@
 | Domain | Primary implementation | Direct tests |
 |---|---|---|
 | Shared UI | `SYSTEM/Views/display-registry.js`, `SYSTEM/Views/shared-dashboard.js`, domain card Views | Direct affected domain test |
-| Auction | `HUB/10 Auction.md`, `SYSTEM/Views/auction-card.js`, `site-visit-workflow.js` | `tests/auction/` |
 | Reading | `HUB/20 Reading.md`, `SYSTEM/Views/reading-card.js` | `tests/reading/` |
 | Project | `HUB/40 Project.md`, `SYSTEM/Views/project-wizard.js` and its service modules | `tests/project/` |
 | Weekly AI | `SYSTEM/AI/Skills/prodigy-review/scripts/` | `tests/weekly/` |
@@ -28,7 +27,6 @@
 ## Cheap Checks
 
 - JavaScript: `node --check <changed-file>`
-- Auction: run only the directly affected test file in `tests/auction/`.
 - Reading: `python3 .../tests/reading/test_reading_simplification.py`
 - Project: `python3 .../tests/project/test_project_wizard.py`
 - Weekly pipeline: run the Evidence, PRE, Formatter tests only when their contracts change.

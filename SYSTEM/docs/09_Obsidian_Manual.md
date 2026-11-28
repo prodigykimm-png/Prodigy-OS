@@ -33,7 +33,6 @@ HUB/00 Home 열기
 Dusk/
 ├── HUB/                    ← 모든 Workspace 입구 (여기가 앱 화면)
 │   ├── 00 Home.md
-│   ├── 10 Auction.md
 │   ├── 20 Reading.md
 │   ├── 30 Workout.md
 │   ├── 40 Project.md
@@ -44,7 +43,7 @@ Dusk/
 │   ├── Mail Box.md
 │   └── Map of Content.md
 ├── PARA/                   ← Object 저장 (개인 데이터 · git 추적 제외 권장)
-│   ├── PROJECTS/           Auction · Reading · Workout · 일반 Project
+│   ├── PROJECTS/           Reading · Workout · 일반 Project
 │   ├── RESOURCES/          CONTACTS · 문서 등
 │   ├── AREAS/
 │   └── ARCHIVES/
@@ -147,18 +146,9 @@ Home = **Mission Control** (한글 UI).
 
 사이드바 **HUB** 또는 Home 런처에서 연다.
 
-### 5.1 경매 — `HUB/10 Auction.md`
+### 5.1 경매 — 은퇴
 
-**경로:** `PARA/PROJECTS/Auction/`
-
-| 구역 | 용도 |
-|------|------|
-| 오늘 | 오늘 행동 · Day Runner 등 |
-| 입찰 일정 | 캘린더 |
-| 경매 진행 현황 | 입찰 예정 · 관심 · 복기 · 낙찰/패찰 등 카드 |
-
-- 카드에서 물건 열기 · 임장 · 복기 흐름 진행.
-- **Auction Day Runner** 로 입찰일 운영 (Workspace 안에서).
+경매·지역 워크스페이스(`HUB/10 Auction.md`, `HUB/15 Region.md`)는 2026-11-28 옥션·지역 청산 때 볼트에서 빠졌다. 경매는 Prodigy Auction 앱에서 다룬다.
 
 ### 5.2 독서 — `HUB/20 Reading.md`
 
@@ -276,7 +266,6 @@ Weekly는 월요일~일요일의 Daily Evidence를 읽는 Filter입니다. 먼�
 |----------------|-----------|
 | 아무거나 | Home → **+ 새 Object** |
 | 프로젝트 | Creator → Project 또는 Project Workspace Wizard |
-| 경매 | Auction Workspace / Creator → 경매 |
 | 책 | Reading **＋ 새 책 추가** |
 | 사람 | Personal Workspace / Creator → 사람 |
 | Daily | Home **+ 오늘 Daily** 또는 Journal |

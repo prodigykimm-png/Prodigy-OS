@@ -1,11 +1,12 @@
 "use strict";
 
 /*
- * C1–C5 operating-contract smoke runner.
+ * C1, C2, C5 operating-contract smoke runner.
  *
  * This deliberately invokes direct Node suites one by one. Do not replace this
- * with a glob: the ordered contract and the one known region exclusion are part
- * of the baseline, not an incidental implementation detail.
+ * with a glob: the ordered contract is part of the baseline, not an incidental
+ * implementation detail. C3 (auction Decision Packet) and C4 (auction operating
+ * loop) were retired with the auction/region workspaces on 2026-11-28.
  */
 
 const assert = require("node:assert/strict");
@@ -35,22 +36,6 @@ const CONTRACTS = Object.freeze([
     ])
   }),
   Object.freeze({
-    id: "C3",
-    name: "Decision Packet",
-    suites: Object.freeze([
-      "SYSTEM/AI/Skills/prodigy-review/tests/knowledge/test_decision_packet_core.js",
-      "SYSTEM/AI/Skills/prodigy-review/tests/auction/test_auction_decision_packet.js"
-    ])
-  }),
-  Object.freeze({
-    id: "C4",
-    name: "Auction operating loop",
-    suites: Object.freeze([
-      "SYSTEM/AI/Skills/prodigy-review/tests/auction/test_bid_calendar.js",
-      "SYSTEM/AI/Skills/prodigy-review/tests/auction/test_auction_day.js"
-    ])
-  }),
-  Object.freeze({
     id: "C5",
     name: "Reading learning loop",
     suites: Object.freeze([
@@ -59,12 +44,6 @@ const CONTRACTS = Object.freeze([
     ])
   })
 ]);
-
-const KNOWN_REGION_BASELINE = Object.freeze({
-  suite: "SYSTEM/AI/Skills/prodigy-review/tests/auction/test_auction_region.js",
-  expectedFailure: /region_sigungu/,
-  reason: ".opencode auction-brief is a discovery adapter, while the direct region test still expects the canonical contract inline."
-});
 
 function fail(message) {
   throw new Error(message);
@@ -96,7 +75,7 @@ function assertNotSkipped(output, suite) {
 
 function assertPlan() {
   const ids = CONTRACTS.map((contract) => contract.id);
-  assert.deepEqual(ids, ["C1", "C2", "C3", "C4", "C5"], "C1–C5 must remain ordered and complete");
+  assert.deepEqual(ids, ["C1", "C2", "C5"], "C1, C2, C5 must remain ordered and complete");
   const seen = new Set();
   for (const contract of CONTRACTS) {
     if (!contract.name || !Array.isArray(contract.suites) || !contract.suites.length) {
@@ -108,8 +87,6 @@ function assertPlan() {
       assertSuiteExists(suite);
     }
   }
-  if (seen.has(KNOWN_REGION_BASELINE.suite)) fail("The known region baseline must be explicit, not silently included.");
-  assertSuiteExists(KNOWN_REGION_BASELINE.suite);
 }
 
 function runNodeSuite(suite) {
@@ -136,46 +113,24 @@ function runFailureGuards() {
   console.log("Smoke failure guards passed (missing and skipped suites fail).");
 }
 
-function verifyKnownRegionBaseline() {
-  const suite = KNOWN_REGION_BASELINE.suite;
-  const result = spawnSync(process.execPath, [assertSuiteExists(suite)], {
-    cwd: ROOT,
-    encoding: "utf8"
-  });
-  if (result.error) fail(`Could not start known region baseline: ${result.error.message}`);
-  const output = `${result.stdout || ""}${result.stderr || ""}`;
-  process.stdout.write(output);
-  if (result.status === 0) fail(`Known region baseline unexpectedly passed; remove its exclusion and update the operating contract: ${suite}`);
-  if (!KNOWN_REGION_BASELINE.expectedFailure.test(output)) {
-    fail(`Known region baseline failed for an unexpected reason; do not hide it: ${suite}`);
-  }
-  console.log(`Confirmed known region baseline failure: ${suite}`);
-}
-
 function main(args) {
   if (args.length === 1 && args[0] === "--help") {
-    console.log("Usage: node run_knowledge_decision_loop_tests.js [--self-test | --verify-known-region-baseline]");
+    console.log("Usage: node run_knowledge_decision_loop_tests.js [--self-test]");
     return;
   }
-  if (args.length > 1 || (args.length === 1 && args[0] !== "--self-test" && args[0] !== "--verify-known-region-baseline")) {
-    fail("This smoke runner does not allow selecting or skipping C1–C5 suites.");
+  if (args.length > 1 || (args.length === 1 && args[0] !== "--self-test")) {
+    fail("This smoke runner does not allow selecting or skipping C1, C2, C5 suites.");
   }
 
   assertPlan();
   runFailureGuards();
   if (args[0] === "--self-test") return;
-  if (args[0] === "--verify-known-region-baseline") {
-    verifyKnownRegionBaseline();
-    return;
-  }
 
-  console.log(`Known exclusion (not a pass): ${KNOWN_REGION_BASELINE.suite}`);
-  console.log(`Reason: ${KNOWN_REGION_BASELINE.reason}`);
   for (const contract of CONTRACTS) {
     console.log(`\n${contract.id} — ${contract.name}`);
     contract.suites.forEach(runNodeSuite);
   }
-  console.log("\nC1–C5 knowledge decision loop smoke passed.");
+  console.log("\nC1, C2, C5 knowledge decision loop smoke passed.");
 }
 
 try {

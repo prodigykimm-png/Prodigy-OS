@@ -570,9 +570,9 @@ bash SYSTEM/CI/run-final-release.sh
 
 The final workflow requires freshly executed responsive/real-Obsidian visual256 and journeys8 artifacts, sanitizes persisted text copies with a raw/persisted byte-and-command-result redaction manifest, recomputes archive and gate-log digests through explicit temporary paths, verifies the derived receipt against the sanitized retained copy, and cleans only the disposable execution paths. The receipt is post-projection derived evidence, so excluding it from the raw projection prevents a self-referential hash cycle. Width 390 is narrow desktop evidence and never physical-iPhone proof; physical iPhone remains `not_tested` / `not_proven`.
 
-이 runner는 모든 View syntax check, direct JavaScript/Python test, Property audit, stability smoke, consolidation audit를 실행한다. 각 command의 stdout/stderr를 그대로 보존하고, 실패 후에도 남은 command를 계속 실행한 뒤 하나라도 실패하면 nonzero로 종료한다. `--help`는 usage를 출력하고 `--self-test`는 synthetic command의 stdout/stderr와 exit propagation을 검증한다.
+이 runner는 모든 View syntax check, direct JavaScript/Python test, Property audit, stability smoke, 저장소 비밀키 검사를 실행한다. 각 command의 stdout/stderr를 그대로 보존하고, 실패 후에도 남은 command를 계속 실행한 뒤 하나라도 실패하면 nonzero로 종료한다. `--help`는 usage를 출력하고 `--self-test`는 synthetic command의 stdout/stderr와 exit propagation을 검증한다.
 
-Generated audit output은 tracked fixture에 쓰지 않는다. GitHub Actions에서는 `$RUNNER_TEMP`, 로컬에서는 임시 directory를 사용한다. Consolidation audit 입력은 SHA-256 manifest로 고정된 tracked `SYSTEM/CI/fixtures/consolidation/` fixture이며, 필수 입력이 없거나 malformed이면 audit은 fail closed한다.
+Generated audit output은 tracked fixture에 쓰지 않는다. GitHub Actions에서는 `$RUNNER_TEMP`, 로컬에서는 임시 directory를 사용한다. 비밀키 검사는 `SYSTEM/SCRIPTS`·`SYSTEM/Views` 중 하나라도 없거나 비어 있으면 fail closed한다. 옛 Region consolidation audit과 그 fixture는 2026-11-28 옥션·지역 청산 때 함께 은퇴했다(`SYSTEM/CI/fixtures/consolidation/`에는 지식 디자인 계약이 읽는 `frontend-design-state.md`만 남음).
 
 ## Feature-only Git review (Vault hygiene)
 

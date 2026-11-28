@@ -103,7 +103,7 @@ bash SYSTEM/CI/run-final-release.sh
 That workflow requires fresh responsive, real-Obsidian visual256, and journeys8 evidence, sanitizes every persisted text artifact while retaining raw/persisted byte hashes and command-result bindings, derives the post-projection receipt, verifies it from explicit retained log/archive paths, then removes temporary artifacts. The receipt is intentionally excluded from the raw projection to avoid an unsatisfiable self-hash cycle. A 390px desktop window is labeled narrow desktop evidence only; physical iPhone remains `not_tested` / `not_proven`.
 
 사용법과 failure-propagation self-test는 각각 `--help`, `--self-test`로 확인합니다.
-Consolidation audit은 SHA-256 manifest로 고정된 tracked `SYSTEM/CI/fixtures/consolidation/` 입력을 사용하므로 clean checkout에서도 같은 gate를 재현합니다.
+저장소 비밀키 검사(`SYSTEM/SCRIPTS/prodigy-secret-scan.js`)는 `SYSTEM/SCRIPTS`·`SYSTEM/Views`의 모든 JavaScript를 훑으며, 두 폴더 중 하나라도 없으면 fail closed합니다. 옛 Region consolidation audit은 2026-11-28 옥션·지역 청산 때 함께 은퇴했습니다.
 
 ---
 

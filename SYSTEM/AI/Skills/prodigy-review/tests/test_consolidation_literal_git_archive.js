@@ -5,7 +5,6 @@ const crypto = require("node:crypto");
 const fs = require("node:fs");
 const os = require("node:os");
 const path = require("node:path");
-const { randomUUID } = require("node:crypto");
 const { spawnSync } = require("node:child_process");
 
 const ROOT = path.resolve(__dirname, "../../../../..");
@@ -442,29 +441,6 @@ function assertMutationRejections() {
   }
 }
 
-function runAudits(exportRoot, receiptRoot) {
-  const runId = randomUUID();
-  const fixtureRoot = "SYSTEM/CI/fixtures/consolidation";
-  const common = ["--fixture-root", fixtureRoot, "--manifest", `${fixtureRoot}/fixture-manifest.json`, "--run-id", runId];
-  command(process.execPath, ["SYSTEM/CI/validate-consolidation-fixtures.js", ...common.slice(0, 4)], { cwd: exportRoot });
-  command(process.execPath, ["SYSTEM/SCRIPTS/prodigy-consolidation-plan-audit.js", ...common,
-    "--plan", `${fixtureRoot}/plan.md`, "--ownership", `${fixtureRoot}/ownership-v1.json`, "--baseline", `${fixtureRoot}/baseline-v1.json`,
-    "--output", path.join(receiptRoot, "final-F1/receipt.json")], { cwd: exportRoot });
-  command(process.execPath, ["SYSTEM/SCRIPTS/prodigy-consolidation-security-audit.js", ...common,
-    "--plan", `${fixtureRoot}/plan.md`, "--ownership", `${fixtureRoot}/ownership-v1.json`, "--baseline", `${fixtureRoot}/baseline-v1.json`,
-    "--approval-root", `${fixtureRoot}/approval-root`, "--output", path.join(receiptRoot, "final-F2/receipt.json")], { cwd: exportRoot });
-  command(process.execPath, ["SYSTEM/SCRIPTS/prodigy-consolidation-visual-receipt.js", ...common,
-    "--output", path.join(receiptRoot, "final-F3/receipt.json")], { cwd: exportRoot });
-  command(process.execPath, ["SYSTEM/SCRIPTS/prodigy-consolidation-final-audit.js", "--evidence-root", receiptRoot, "--run-id", runId,
-    "--output", path.join(receiptRoot, "final-F4/receipt.json")], { cwd: exportRoot });
-  for (const phase of ["F1", "F2", "F3", "F4"]) {
-    const receipt = JSON.parse(fs.readFileSync(path.join(receiptRoot, `final-${phase}/receipt.json`), "utf8"));
-    assert.equal(receipt.ok, true, `${phase} did not approve the projected archive`);
-    assert.equal(receipt.run_id, runId);
-    if (phase === "F1" || phase === "F2") assert.equal(receipt.ownership_source_mode, "archive");
-  }
-}
-
 // Receipted paths absent from the working tree are classified, never silently
 // skipped: a receipted path still tracked by git but missing from disk is a broken
 // checkout and fails loudly; a receipted path in the authority delivery but no
@@ -532,7 +508,6 @@ function main() {
   const temp = fs.mkdtempSync(path.join(os.tmpdir(), "consolidation-projected-archive-test-"));
   try {
     const exportRoot = path.join(temp, "export");
-    const receiptRoot = path.join(temp, "receipts");
     let absent = [];
     if (gitMode) {
       const headArchive = path.join(temp, "head.tar");
@@ -578,11 +553,8 @@ function main() {
       if (absentSet.has(entry.path)) continue;
       assert.equal(fileSha256(exportRoot, entry.path), fileSha256(ROOT, entry.path), `exported byte mismatch: ${entry.path}`);
     }
-    const before = fingerprint(exportRoot);
-    runAudits(exportRoot, receiptRoot);
-    const after = fingerprint(exportRoot);
-    assert.equal(after, before, "projected archive bytes changed during verification");
-    console.log(`Projected metadata-free archive passed: mode=${gitMode ? "manifest-overlay" : "archive-self-check"}, planned=${entries.length}, overlaid=${entries.length - absent.length}, absent=${absent.length}, delivery=${gitMode ? deliveryPaths.length : "n/a"}, path_manifest_sha256=${manifest.delivery.projected_path_manifest_sha256}, archive_sha256=${before}, F1-F4=4/4.`);
+    const archiveSha256 = fingerprint(exportRoot);
+    console.log(`Projected metadata-free archive passed: mode=${gitMode ? "manifest-overlay" : "archive-self-check"}, planned=${entries.length}, overlaid=${entries.length - absent.length}, absent=${absent.length}, delivery=${gitMode ? deliveryPaths.length : "n/a"}, path_manifest_sha256=${manifest.delivery.projected_path_manifest_sha256}, archive_sha256=${archiveSha256}.`);
   } finally {
     fs.rmSync(temp, { recursive: true, force: true });
   }

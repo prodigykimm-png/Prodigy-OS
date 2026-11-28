@@ -18,7 +18,7 @@ const DEFAULT_THEME = "";
 
 const HUB_NOTES = Object.freeze([
   { path: path.join(ROOT, "HUB", "00 Home.md"), class: "prodigy-hub-note" },
-  { path: path.join(ROOT, "HUB", "10 Auction.md"), class: "prodigy-hub-note" },
+  { path: path.join(ROOT, "HUB", "20 Reading.md"), class: "prodigy-hub-note" },
 ]);
 
 test("appearance.json aligns to Obsidian Default baseline and canonical Action Blue accent while preserving unrelated keys", () => {

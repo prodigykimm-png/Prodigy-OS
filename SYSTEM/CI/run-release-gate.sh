@@ -210,24 +210,20 @@ CONFINED_UV_VERSION="$(uv --version 2>&1)" || preflight_fail "confined uv execut
 printf 'release toolchain preflight: node=%s bun=%s uv=%s environment=confined disposable_roots=6\n' "$CONFINED_NODE_VERSION" "$BUN_PREFLIGHT_VERSION" "$CONFINED_UV_VERSION"
 print_preflight_receipt "baseline"
 
-for required_root in SYSTEM/Views SYSTEM/AI/Skills/prodigy-review/tests SYSTEM/AI/Skills/prodigy-property-contract/scripts SYSTEM/SCRIPTS SYSTEM/CI/fixtures/consolidation; do
+for required_root in SYSTEM/Views SYSTEM/AI/Skills/prodigy-review/tests SYSTEM/AI/Skills/prodigy-property-contract/scripts SYSTEM/SCRIPTS; do
   [ -d "$required_root" ] || preflight_fail "missing required root: $required_root"
 done
 for required_file in \
   SYSTEM/AI/Skills/prodigy-property-contract/scripts/audit_property_contract.py \
   SYSTEM/AI/Skills/prodigy-review/tests/run_stability_smoke_tests.js \
   SYSTEM/AI/Skills/prodigy-review/tests/knowledge/test_llmwiki_security_contract.js \
-  SYSTEM/CI/validate-consolidation-fixtures.js \
   SYSTEM/CI/release-fixture-harness.js \
   SYSTEM/CI/recovery-proof-harness.js \
   SYSTEM/CI/repository-data-backup.js \
   SYSTEM/AI/Skills/prodigy-review/tests/test_task15_recovery_proof.js \
   SYSTEM/CI/fixtures/release-vault/fixture-manifest.json \
   SYSTEM/CI/fixtures/release-vault/suite-registry.json \
-  SYSTEM/SCRIPTS/prodigy-consolidation-plan-audit.js \
-  SYSTEM/SCRIPTS/prodigy-consolidation-security-audit.js \
-  SYSTEM/SCRIPTS/prodigy-consolidation-visual-receipt.js \
-  SYSTEM/SCRIPTS/prodigy-consolidation-final-audit.js; do
+  SYSTEM/SCRIPTS/prodigy-secret-scan.js; do
   [ -f "$required_file" ] || preflight_fail "missing required file: $required_file"
 done
 
@@ -365,51 +361,10 @@ run_command "task15-recovery-proof" \
 run_command "repository-data-backup-drill" \
   node SYSTEM/CI/repository-data-backup.js drill
 
-CONSOLIDATION_FIXTURES="SYSTEM/CI/fixtures/consolidation"
-CONSOLIDATION_MANIFEST="$CONSOLIDATION_FIXTURES/fixture-manifest.json"
-CONSOLIDATION_PLAN="$CONSOLIDATION_FIXTURES/plan.md"
-CONSOLIDATION_OWNERSHIP="$CONSOLIDATION_FIXTURES/ownership-v1.json"
-CONSOLIDATION_BASELINE="$CONSOLIDATION_FIXTURES/baseline-v1.json"
-CONSOLIDATION_APPROVALS="$CONSOLIDATION_FIXTURES/approval-root"
-
-run_command "consolidation-fixture-manifest" \
-  node SYSTEM/CI/validate-consolidation-fixtures.js \
-  --fixture-root "$CONSOLIDATION_FIXTURES" \
-  --manifest "$CONSOLIDATION_MANIFEST"
-
-run_command "consolidation-plan-audit" \
-  node SYSTEM/SCRIPTS/prodigy-consolidation-plan-audit.js \
-  --fixture-root "$CONSOLIDATION_FIXTURES" \
-  --manifest "$CONSOLIDATION_MANIFEST" \
-  --plan "$CONSOLIDATION_PLAN" \
-  --ownership "$CONSOLIDATION_OWNERSHIP" \
-  --baseline "$CONSOLIDATION_BASELINE" \
+run_command "secret-scan" \
+  node SYSTEM/SCRIPTS/prodigy-secret-scan.js \
   --run-id "$RELEASE_GATE_RUN_ID" \
-  --output "$RELEASE_GATE_TEMP/final-F1/receipt.json"
-
-run_command "consolidation-security-audit" \
-  node SYSTEM/SCRIPTS/prodigy-consolidation-security-audit.js \
-  --fixture-root "$CONSOLIDATION_FIXTURES" \
-  --manifest "$CONSOLIDATION_MANIFEST" \
-  --plan "$CONSOLIDATION_PLAN" \
-  --ownership "$CONSOLIDATION_OWNERSHIP" \
-  --baseline "$CONSOLIDATION_BASELINE" \
-  --approval-root "$CONSOLIDATION_APPROVALS" \
-  --run-id "$RELEASE_GATE_RUN_ID" \
-  --output "$RELEASE_GATE_TEMP/final-F2/receipt.json"
-
-run_command "consolidation-visual-receipt" \
-  node SYSTEM/SCRIPTS/prodigy-consolidation-visual-receipt.js \
-  --fixture-root "$CONSOLIDATION_FIXTURES" \
-  --manifest "$CONSOLIDATION_MANIFEST" \
-  --run-id "$RELEASE_GATE_RUN_ID" \
-  --output "$RELEASE_GATE_TEMP/final-F3/receipt.json"
-
-run_command "consolidation-final-audit" \
-  node SYSTEM/SCRIPTS/prodigy-consolidation-final-audit.js \
-  --evidence-root "$RELEASE_GATE_TEMP" \
-  --run-id "$RELEASE_GATE_RUN_ID" \
-  --output "$RELEASE_GATE_TEMP/final-F4/receipt.json"
+  --output "$RELEASE_GATE_TEMP/secret-scan/receipt.json"
 
 summary
 exit $?

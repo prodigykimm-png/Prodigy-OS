@@ -26,8 +26,6 @@ const REQUIRED_PROJECTED_DELIVERABLES = Object.freeze([
   "SYSTEM/CI/recovery-proof-harness.js",
   "SYSTEM/CI/repository-data-backup.js",
   "SYSTEM/CI/task16-scrub-retained-artifacts.js",
-  "SYSTEM/Views/region-experience-modal.js",
-  "SYSTEM/AI/Skills/prodigy-review/tests/auction/test_region_experience_modal.js",
   "SYSTEM/AI/Skills/prodigy-review/tests/test_task15_recovery_proof.js",
   "SYSTEM/AI/Skills/prodigy-review/tests/test_release_gate.js",
   "SYSTEM/AI/Skills/prodigy-review/tests/test_consolidation_literal_git_archive.js",
@@ -235,11 +233,7 @@ function checkRunnerContract() {
     "release-fixture-harness.js --all",
     "recovery-proof-harness.js --all",
     "repository-data-backup.js drill",
-    "validate-consolidation-fixtures.js",
-    "prodigy-consolidation-plan-audit.js",
-    "prodigy-consolidation-security-audit.js",
-    "prodigy-consolidation-visual-receipt.js",
-    "prodigy-consolidation-final-audit.js"
+    "prodigy-secret-scan.js"
   ]) {
     assert.ok(source.includes(required), `Release gate missing required command: ${required}`);
   }
@@ -315,26 +309,16 @@ function checkFailClosedDiscovery() {
 
 function checkCurrentRunReceiptContract() {
   const source = read(RUNNER_RELATIVE);
-  assert.ok(source.includes("SYSTEM/CI/fixtures/consolidation"), "Release gate must consume tracked consolidation fixtures");
+  assert.ok(source.includes("prodigy-secret-scan.js"), "Release gate must run the repository secret scan");
   assert.ok(source.includes("randomUUID()"), "Release gate must generate a unique run ID");
   assert.ok(source.includes('RELEASE_GATE_ROOT="$(mktemp -d'), "Release gate must allocate a fresh task-owned root");
   assert.ok(source.includes('rm -rf "$RELEASE_GATE_ROOT"'), "Release gate must clean its task-owned root");
   assert.ok(source.includes('RELEASE_GATE_TEMP="$RELEASE_GATE_ROOT/$RELEASE_GATE_RUN_ID"'), "Release gate output must be nested under its run ID");
-  assert.equal(source.split('--run-id "$RELEASE_GATE_RUN_ID"').length - 1, 4, "F1-F4 must receive the same run ID");
+  assert.equal(source.split('--run-id "$RELEASE_GATE_RUN_ID"').length - 1, 1, "the secret scan must receive the run ID");
   assert.doesNotMatch(source, /\.omo|SYSTEM\/CACHE/, "Release gate must not consume ignored runtime paths");
-  for (const phase of ["F1", "F2", "F3", "F4"]) {
-    assert.ok(
-      source.includes(`--output "$RELEASE_GATE_TEMP/final-${phase}/receipt.json"`),
-      `${phase} receipt must be written into the current release-gate hierarchy`
-    );
-  }
   assert.ok(
-    source.includes('--evidence-root "$RELEASE_GATE_TEMP"'),
-    "F4 must consume the current release-gate temporary hierarchy"
-  );
-  assert.ok(
-    !source.includes('--evidence-root "$CONSOLIDATION_EVIDENCE"'),
-    "F4 must not consume potentially stale agent evidence"
+    source.includes('--output "$RELEASE_GATE_TEMP/secret-scan/receipt.json"'),
+    "secret scan receipt must be written into the current release-gate hierarchy"
   );
   assert.doesNotMatch(source, /PRODIGY_LAST_GATE_RESULT/u, "receipt must not trust an environment-supplied gate result");
   assert.ok(source.includes("last_gate_result: unverified_absent"), "receipt must label the absent owned record honestly");

@@ -12,9 +12,6 @@ const {
   COMPAT_DESIGN_REL,
   LEGACY_RAW_FUNCTION_BASELINE,
   LEGACY_RAW_HEX_BASELINE,
-  REGION_FORBIDDEN_MARKERS,
-  REGION_POPUP_REL,
-  REGION_REQUIRED_MARKERS,
   ROOT_DESIGN_REL,
   SHARED_PRESENTATION_RESIDUALS,
   TOKENS_REL,
@@ -51,7 +48,6 @@ function hexArrayModule(hexes) {
 function buildPassingFixture(label) {
   const root = makeFixtureRoot(label);
   copyFromVault(root, TOKENS_REL);
-  copyFromVault(root, REGION_POPUP_REL);
   copyFromVault(root, ROOT_DESIGN_REL);
   copyFromVault(root, COMPAT_DESIGN_REL);
   for (const relPath of SHARED_PRESENTATION_RESIDUALS) copyFromVault(root, relPath);
@@ -176,20 +172,11 @@ const FAIL_CASES = Object.freeze({
     const relPath = "SYSTEM/Views/reading-card.js";
     writeFile(root, relPath, hexArrayModule(LEGACY_RAW_HEX_BASELINE[relPath].concat(["#123456"])));
   },
-  "legacy-changed-hex": (root) => {
-    const relPath = "SYSTEM/Views/auction-day-view.js";
-    const hexes = LEGACY_RAW_HEX_BASELINE[relPath].slice();
-    hexes[0] = "#00ff00";
-    writeFile(root, relPath, hexArrayModule(hexes));
-  },
   "unlisted-file-hex": (root) => {
     writeFile(root, "SYSTEM/Views/brand-new-card.js", hexArrayModule(["#abcdef"]));
   },
   "legacy-baseline-file-removed": (root) => {
     fs.rmSync(path.join(root, "SYSTEM/Views/reading-card.js"));
-  },
-  "region-source-absent": (root) => {
-    fs.rmSync(path.join(root, REGION_POPUP_REL));
   },
   "compat-doc-absent": (root) => {
     fs.rmSync(path.join(root, COMPAT_DESIGN_REL));
@@ -234,24 +221,6 @@ function appendTo(root, relPath, extra) {
   writeFile(root, relPath, readText(root, relPath) + extra);
 }
 
-function runRegionMarkerMutations() {
-  for (const marker of REGION_REQUIRED_MARKERS) {
-    expectFail("region-missing-" + marker, (root) => {
-      writeFile(
-        root,
-        REGION_POPUP_REL,
-        readText(root, REGION_POPUP_REL).split(marker).join("region-removed-marker")
-      );
-    });
-  }
-  for (const marker of REGION_FORBIDDEN_MARKERS) {
-    expectFail("region-forbidden-" + marker, (root) => {
-      appendTo(root, REGION_POPUP_REL, '\nconst banned = "' + marker + '";\n');
-    });
-  }
-  return REGION_REQUIRED_MARKERS.length + REGION_FORBIDDEN_MARKERS.length;
-}
-
 function runNonexistentRootMutation() {
   let failed = false;
   try {
@@ -274,7 +243,6 @@ function main() {
   for (const [label, mutate] of Object.entries(FAIL_CASES)) {
     console.log("  PASS rejected: " + expectFail(label, mutate));
   }
-  console.log("  PASS rejected: " + runRegionMarkerMutations() + " Region marker mutations");
   runNonexistentRootMutation();
   console.log("  PASS rejected: nonexistent-root");
 

@@ -13,8 +13,7 @@
 ## Current Surfaces
 
 - Shared Dashboard: `SYSTEM/Views/shared-dashboard.js`
-- Object Cards: `SYSTEM/Views/auction-card.js`, `project-card.js`, `reading-card.js`
-- Auction Card and field flow: `SYSTEM/Views/auction-card.js`, `site-visit-workflow.js`
+- Object Cards: `SYSTEM/Views/project-card.js`, `reading-card.js`
 - Project Wizard: `SYSTEM/Views/project-wizard.js` and its service modules
 
 Use the changed surface and its actual `HUB/` entry point. Do not infer an obsolete path from an older prompt.

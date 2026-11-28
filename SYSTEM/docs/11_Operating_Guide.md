@@ -42,40 +42,12 @@ Morning Brief
 
 - **Morning Brief**: 오늘 Focus, 기한, **어제 배움**, **오늘 실험**을 1분 안에 읽는다. 어제의 Reflection에서 유용한 정보만 회수한다.
 - **Today's Focus**: 사람이 승인한다. AI는 제안만 한다.
-- **Workspace**: Auction / Reading / Project / Workout에서 실제 실행한다.
+- **Workspace**: Reading / Project / Workout에서 실제 실행한다.
 - **Daily Reflection**: 사람이 작성하는 증거다. AI가 성찰을 대신 쓰지 않는다. 오늘 Focus 완료 여부를 자연스럽게 돌아본다.
 - **Weekly Review (PRE)**: 증거 기반 주간 회고. 자동 Memory 승격 없음. 사람 승인 필수.
   - **사람이 읽을 파일**: `SYSTEM/AI/Skills/prodigy-review/runs/<주차>/weekly-review-<주차>-draft.md`
   - workspace view · operation report 는 내부/보조 산출물이다. Home의 **주간 복기 초안 열기**가 draft를 연다.
 - **Memory**: 사용자 단계가 아니다. Morning Brief가 내부에서 검증된 맥락을 읽을 수 있으나, Home에 Memory 워크플로를 노출하지 않는다.
-
-### 부동산 지역 분석 (Region Resource)
-
-경매 Object는 지역 키를 가진다: `region_sido` · `region_sigungu` · `region_dong`.
-지역 **Resource**는 재사용 가능한 시장 근거·시계열이다 (내부 type: `auction_region`, 표시: 부동산 지역 분석).
-
-```text
-PARA/RESOURCES/Auction Regions/{시도}-{시군구}.md
-계약: SYSTEM/docs/Region_Property_Contract_v1.md
-```
-
-- Auction 카드 **지역** 버튼 → 노트 열기/생성
-- **시군구 Object only** (동은 Case·권역 표)
-- 계약 **Version 1.4.0 Operational**: R-ONE 공개 통계표 + 공식 CSV 어댑터 + 본문 조사 소유권. 숫자는 Freeze된 어댑터로만 쓰고 사람 확인 전 `unverified`
-- **FM = 최신 canonical**, 본문 표 = 한글 표시(어댑터가 FM에서 재생성), 히스토리 = JSON 스냅샷
-- 히스토리: `snapshot_id` · 중복 시 replace · raw는 `~/ProdigyCache/region-metrics-raw/`로 오프로딩 + sha256
-- `verification_status` 집계: 하나라도 unverified → unverified; 전부 verified → verified; 아니면 partial
-- 숫자·산식 = 코드. AI = Evidence only
-- 월간 반영: `region-metrics-refresh.js`로 cache 생성 → `region-metrics-apply.js --dry-run` 확인 → flag 제거 후 기존 Region Object에 원자 갱신
-- writer는 실제 Object를 생성하지 않으며 지역키·전체 snapshot·history가 모두 유효할 때만 write
-- 본문 조사: 공식 사실=`AUTO`, AI 해석·권역·체크리스트=`AI:PENDING`, 현장 경험·승인=`HUMAN:OWNED`
-- **Region Experience 반영**: Daily Evidence가 먼저 저장된 뒤, 사람이 후보 하나를 명시 선택해 `human_confirmed`로 append한다. AI/provider·adapter·research/metrics writer는 append할 수 없고, 기존 Region만 정확한 시군구 identity로 대상으로 삼는다. `transport_life`/`risk`는 각 `HUMAN`, `site_visit`/`supply_observation`은 임장 포인트 `HUMAN:OWNED`에만 기록한다. 같은 Daily path+Evidence ID 재시도는 no-op이며, Region 반영 실패 뒤에도 Daily는 보존되어 retry 가능하다. 새 소유 marker 또는 template block marker는 만들지 않는다. 단, 승인된 사람이 확인한 append 항목에 바로 붙는 인라인 `REGION_EXPERIENCE_PROVENANCE` 주석은 idempotency 전용이며 marker block·writer 소유권·research/metrics writer 입력이 아니다.
-- `supply_observation`은 사용자 임장 관찰이며 append prose는 저장된 `direct_observation`과 verbatim으로 정확히 같아야 한다. AI/provider는 이를 요약·해석·추론·보강할 수 없다. 공식 공급 pipeline·사업명/단지명·단위/월/수치가 아니며, 어떤 후보 category든 공식 공급 또는 planned move-in 수량은 거부한다. 이 action은 Object 생성, Knowledge 저장·승인·승격, frontmatter/metrics/history/marker/template migration을 수행하지 않는다.
-- Dataview Hub가 로드하는 `SYSTEM/Views/` 코드는 모두 사용자가 신뢰한 local executable code다. Vault sync/write 접근은 사용자의 기존 Obsidian/Dataview 신뢰 경계이며 비신뢰 콘텐츠 sandbox가 아니다. 신뢰하지 않는 vault sync origin에서 온 `SYSTEM/Views/` 코드는 실행하지 않는다.
-- **Region Experience provider 보안**: 인증/secret-bearing 설정은 canonical 승인 provider key `gemini` 또는 `mimo`에만 허용한다. 각 key는 기대 adapter(`gemini` → `gemini`, `mimo` → `openai-compatible`)와 정확히 일치하는 승인 HTTPS endpoint만 사용하고 query/fragment는 허용하지 않는다. 등록되지 않은 alias는 어떤 secret도 재사용할 수 없다. built-in secret이 없는 명시적 `authMode: none` local configuration은 계속 허용하며 secret을 읽거나 전송하지 않는다.
-- `move_in_24m` (기간 부족 시 null). `auction_bid_rate_6m` v1 null
-- 상권·학군·호재 = 본문 Evidence
-- 물건 브리핑: `prodigy-auction-brief` (입찰가 확정 금지)
 
 어제 Reflection이 비어 있으면 Home에 **가벼운 알림**만 보여 준다. 워크플로를 막지 않는다.
 
@@ -317,15 +289,13 @@ Knowledge Object는 한 번에 완성되지 않는다.
 시간이 지나며 Content가 추가되고, 연결이 확장된다.
 새 Knowledge를 만들기 전에 기존 Knowledge를 업데이트할 수 있는지 확인한다.
 
-### C1–C5 Knowledge Decision Loop — Operating Contract
+### C1, C2, C5 Knowledge Decision Loop — Operating Contract
 
-이 루프는 자동 지식 생성 장치가 아니라, 사람이 근거를 읽고 다음 행동을 승인할 수 있게 하는 운영 순서다. **AI는 Evidence를 정리하고 Candidate·연결·요약을 제안할 수 있지만, Candidate 저장·승인·Knowledge 승격·입찰 결정을 자동으로 실행하지 않는다.** 사람은 언제나 저장, 반려, 승인, 실제 행동의 최종 주체다.
+이 루프는 자동 지식 생성 장치가 아니라, 사람이 근거를 읽고 다음 행동을 승인할 수 있게 하는 운영 순서다. **AI는 Evidence를 정리하고 Candidate·연결·요약을 제안할 수 있지만, Candidate 저장·승인·Knowledge 승격을 자동으로 실행하지 않는다.** 사람은 언제나 저장, 반려, 승인, 실제 행동의 최종 주체다.
 
 ```text
 C1 Candidate lifecycle
   → C2 Evidence Quality
-  → C3 Decision Packet
-  → C4 Auction decision / review
   → C5 Reading learning loop
 ```
 
@@ -333,27 +303,21 @@ C1 Candidate lifecycle
 |---|---|---|
 | C1 Candidate lifecycle | `knowledge_candidate`는 `proposed → saved → approved` 또는 `rejected`만 따른다. `approved`/`rejected`는 terminal이며, `approved`에는 동일한 `promotion_target`과 `promoted_knowledge`가 있어야 한다. 후보에는 Evidence 본문을 복사하지 않고 stable Evidence ID와 명시적 source Object만 남긴다. `source_type: monthly_validation`은 2개 이상 Weekly에서 반복 검증된 원칙을 보존한 Monthly Validation Note를 명시적 source Object로 가진 Candidate를 식별한다. | 후보를 저장·반려하고, Knowledge 승격을 승인한다. |
 | C2 Evidence Quality | Evidence는 `invalid` · `thin` · `usable` · `strong`으로 계산한다. `invalid`는 승격 불가, `thin`은 사람이 override와 승인 사유를 함께 남길 때만 진행 가능하며, `usable`/`strong`도 자동 승격 근거가 아니다. | 증거 보완 여부와 thin override를 판단한다. |
-| C3 Decision Packet | Packet은 검증된 Knowledge, 동일 시·군·구 `auction_region`, 직접 연결·같은 지역·주제의 이전 Decision만 결정적으로 모은다. Candidate와 범용 자료는 정식 Knowledge처럼 섞지 않으며, 빈 결과와 경고도 숨기지 않는다. | Packet을 참고해 실제 판단을 내린다. |
-| C4 Auction | 경매는 조사 → 분석 → Packet 참고 → 입찰/포기 → 결과 → 복기 순서다. 지역 자료와 AI 분석은 참고 근거이고, 입찰가·입찰 여부·결과 기록의 소유자는 사람이다. | 입찰·포기·최종 입찰가·복기 완료를 결정한다. |
 | C5 Reading | Reading Session의 핵심 내용·생각 변화는 Candidate를 제안할 수 있으나, Candidate 저장과 정식 Knowledge 승격은 C1/C2의 사람 승인 게이트를 다시 통과한다. | 읽기 기록의 저장, Candidate 검토, Knowledge 승격을 결정한다. |
 
-**C4 → C5 순서를 바꾸지 않는다.** Auction의 현재 의사결정은 먼저 C3 Packet과 C4의 실제 결과·복기로 닫는다. Reading의 배움은 별도 Evidence/후보로 축적되며, 경매 입찰을 자동으로 대체하거나 역으로 승인하지 않는다.
+C3(경매 Decision Packet)와 C4(경매 입찰·복기)는 2026-11-28 옥션·지역 청산 때 볼트에서 은퇴했다. 경매 판단은 Prodigy Auction 앱이 맡는다. 번호는 옛 기록과 맞추려고 바꾸지 않았다.
 
 #### C6 Deferred Activation
 
-C6는 현재 **deferred**다. C1–C5 밖의 자동 실행·자동 승격·자동 의사결정 연결은 활성화하지 않는다. C6을 열려면 사람이 별도로 목적, 입력 Evidence 범위, 쓰기 대상, 취소/실패 동작, 직접 테스트 및 승인자를 확정해야 한다. 이 조건 전에는 C6용 Dashboard, writer, schedule, smoke 제외 항목을 추가하지 않는다.
+C6는 현재 **deferred**다. C1·C2·C5 밖의 자동 실행·자동 승격·자동 의사결정 연결은 활성화하지 않는다. C6을 열려면 사람이 별도로 목적, 입력 Evidence 범위, 쓰기 대상, 취소/실패 동작, 직접 테스트 및 승인자를 확정해야 한다. 이 조건 전에는 C6용 Dashboard, writer, schedule, smoke 제외 항목을 추가하지 않는다.
 
-#### C1–C5 Smoke Baseline
+#### C1, C2, C5 Smoke Baseline
 
-다음 명령은 모든 C1–C5 직접 suite를 순서대로 실행한다. 누락 파일, 실행 실패, skip 신호는 실패다. 선택 실행 옵션은 제공하지 않는다.
+다음 명령은 모든 C1·C2·C5 직접 suite를 순서대로 실행한다. 누락 파일, 실행 실패, skip 신호는 실패다. 선택 실행 옵션은 제공하지 않는다.
 
 ```bash
 node SYSTEM/AI/Skills/prodigy-review/tests/knowledge/run_knowledge_decision_loop_tests.js
 ```
-
-- **유일한 알려진 제외**: `tests/auction/test_auction_region.js`. 현재 이 test는 `.opencode/skills/prodigy-auction-brief/SKILL.md`에 inline `region_sigungu` 계약이 있다고 가정하지만, 실제 파일은 canonical skill로 연결하는 discovery adapter라서 baseline에서 실패한다. 이는 pass로 바꾸거나 숨기지 않는다.
-- 재현: `node SYSTEM/AI/Skills/prodigy-review/tests/knowledge/run_knowledge_decision_loop_tests.js --verify-known-region-baseline`. 이 명령은 현재의 `region_sigungu` assertion failure만 알려진 baseline으로 인정한다. 통과하거나 다른 오류가 나면 smoke 계약 자체가 실패한다.
-- 제외를 해소하려면 별도의 계약 변경과 직접 test 수정·검토가 필요하다. 이 운영 기준선 작업에서는 이를 수정하지 않는다.
 
 ### Knowledge 워크스페이스 — 두 탭 구조
 
@@ -640,96 +604,7 @@ Reading Dashboard의 `＋ 새 책 추가`는 Korean Book Info(Yes24)로 메타�
 
 ## Scenario 4 — 투자 대상 발견
 
-```text
-1. Capture: URL 또는 PDF를 Capture에 저장
-2. AI가 Investment Object 생성 추천
-3. 사람이 확인 → Investment Object 생성
-4. Property 검토 (감정가, 주소, 입찰일 등)
-5. 권리분석: Knowledge Object 참조
-6. 현장 방문 (선택)
-7. 의사결정: 입찰 / 포기 ← 사람이 결정
-8. 입찰 실행
-9. Review: 결과 복기, 패턴 축적
-```
-
-- Investment Object는 하나의 경매 건을 관리한다.
-- Knowledge Object는 권리분석, 법정지상권 등 재사용 가능한 지식이다.
-- AI는 Property를 생성하고, 낙찰 가능성을 분석하지만, 입찰 여부는 사람이 결정한다.
-
-**핵심:** Investment Object의 모든 결정은 사람의 소유이다.
-
-### Auction Bid Calendar
-
-Auction Workspace의 입찰 일정(Bid Calendar)은 일반 캘린더가 아니다. 경매 활동의 **시간 탐색 레이어**만 담당한다.
-
-```text
-Auction Dashboard
-  ↓
-Operate
-  ↓
-Bid Calendar
-  ↓
-Time Navigation
-  ↓
-Today Bid List
-  ↓
-Date Detail Popup
-  ↓
-Agenda View (주간 / 월간)
-  ↓
-Auction Object
-  ↓
-Preserve Knowledge
-```
-
-- **데이터 소스**: 기존 Auction Object Property만 사용한다. `auction_datetime`(입찰), `site_visit_date`(현장 방문), `review_date`(복기). 새 Property를 만들지 않는다. 캘린더에는 **status = bidding(입찰 예정)** 물건만 표시한다.
-- **월간 그리드**: 날짜 셀에는 일정 개수만 표시한다. 제목은 넣지 않는다.
-- **오늘 입찰 목록**: 상단 버튼은 기기 로컬 날짜 기준 오늘의 `status = bidding` + 입찰 일정만 보여 준다. 현재 보고 있는 달이나 선택 날짜와 무관하며, 현장 방문·복기 일정은 섞지 않는다.
-- **Date Detail Popup**: 해당 날짜의 활동을 유형별·법원별로 보여 주고, 물건 열기로 Object로 이동한다. 캘린더는 Object를 수정하지 않는다.
-- **Agenda**: 주간 / 월간 모드로 다가올 행동을 법원 기준으로 묶는다. 선택 범위 밖의 과거 완료 일정을 나열하지 않는다.
-- **Display Layer**: 상태·법원·입찰 일시 등 라벨은 Display Registry를 통해 표시한다.
-- **빈 상태**: 오늘 목록은 `오늘 예정된 입찰이 없습니다.`, 날짜·Agenda는 `예정된 입찰 일정이 없습니다.`만 표시한다. 예시 데이터를 만들지 않는다.
-
-**핵심:** Calendar = 시간 탐색, Agenda = 다가올 행동, Object = 지식, Dashboard = 운영. 역할을 섞지 않는다.
-
-### Auction Today List & Bid Sheet
-
-오늘 입찰 목록은 당일 사건을 고르는 화면이고, 기일 입찰표는 선택한 한 사건을 실행하는 화면이다.
-
-- **목록 → 카드**: Bid Calendar 상단의 「오늘 입찰 목록」은 오늘 입찰 예정 카드만 보여 준다.
-- **카드 → 입찰표**: 카드의 「입찰표 열기」로 해당 사건의 기일 입찰표를 연다. 입찰자 주소는 `SYSTEM/PRIVATE/auction-bidder-profile.local.json`의 개인 기본값을 불러오며, 물건 주소 Property와 분리한다. 입찰표에서 주소를 수정하고 확정하면 다음 입찰표에도 재사용한다.
-- **실행 → 복기**: 결과(won/lost) 기록 후 「복기 시작」 또는 대시보드 **복기 대기** 큐에서 이어간다.
-- **입찰가**: 카드에서 `expected_bid` 클릭 수정, Day Runner에서 `my_bid_price` 「입찰가 확정」 (이미 지원).
-
-```text
-오늘 입찰 목록
-  ↓
-Auction Card
-  ↓
-기일 입찰표
-  ↓
-Human Confirm (입찰자 주소 · 입찰가 · 보증금)
-  ↓
-Auction Object
-  ↓
-카드에서 결과 기록 (status: won / lost / skipped)
-  ↓
-Preserve Evidence
-  ↓
-Review
-  ↓
-Learning
-```
-
-- **진입점**: Bid Calendar 상단의 `오늘 입찰 목록`에서 당일 카드를 고른 뒤 `입찰표 열기`로 진입한다.
-- **대상**: **status = bidding(입찰 예정)** 이면서 오늘 `auction_datetime` 인 물건만 목록에 표시한다.
-- **목록 카드**: 사건번호, 법원, 물건 주소, 최저가, 예상 입찰가, 보증금과 사건별 행동을 표시한다. 여러 사건의 입력 화면을 한 팝업에 중첩하지 않는다.
-- **기일 입찰표**: 선택한 사건 하나의 입찰자 주소, 입찰가, 보증금과 제출 전 확인만 표시한다. 결과 기록과 Decision Packet은 넣지 않는다.
-- **결과 기록**: 입찰표 밖의 Auction Card에서 기존 status enum만 사용한다 (`won` / `lost` / `skipped`). 예상 입찰가(`expected_bid`)는 덮어쓰지 않는다.
-- **Lifecycle**: 새 상태를 만들지 않는다. 결과는 기존 Lifecycle 전이와 동일하다.
-- **빈 상태**: `오늘 예정된 입찰이 없습니다.`
-
-**핵심:** Calendar = 시간 탐색, 오늘 목록 = 사건 선택, 입찰표 = 단일 사건 실행, Object = 지식, Review = 학습.
+경매·공매 물건 조사, 지역 분석, 입찰 일정·입찰표·복기는 2026-11-28부터 이 볼트가 아니라 Prodigy Auction 앱에서 다룬다(옛 Auction·Region 워크스페이스는 옥션·지역 청산 때 은퇴). 권리분석처럼 재사용할 지식은 여전히 Knowledge Object로 남긴다.
 
 ---
 
@@ -1391,70 +1266,3 @@ AI의 도움을 받되, 최종 결정은 사람이 내린다.
 - SYSTEM/docs/04_Capture_System.md
 - SYSTEM/docs/05_Home.md
 
----
-
-## Region Intelligence 수집·승인 운영
-
-### API 키 설정
-
-통합 설정 모달의 "Region Intelligence 수집 키" 섹션에서 관리한다. 모든 키는 Obsidian SecretStorage에만 저장되며, 캐시·로그·JSON 파일에 절대 기록되지 않는다.
-
-| 키 ID | 용도 | 필수 여부 |
-|-------|------|-----------|
-| prodigy-reb-openapi-key | 부동산원 R-ONE 공시가격·거래량 | 선택 |
-| prodigy-mois-api-key | 행정안전부 주민등록 인구 | 선택 |
-| prodigy-vworld-api-key | V-World 경계·지가 | 선택 |
-| prodigy-data-go-kr-key | 공공데이터포털 공통 | 선택 |
-| prodigy-kapt-key | K-APT 공동주택 | 선택 |
-| prodigy-kosis-key | KOSIS 통계 | 선택 |
-| prodigy-building-hub-key | 건축허가 | 선택 |
-
-키가 없으면 해당 provider는 `blocked_auth` 상태로 보고되며, 다른 provider 수집에 영향이 없다.
-
-### 수집 상태
-
-- **ready**: 키 설정 완료, 다음 만기 시 자동 수집 대상
-- **blocked_auth**: 키 미설정 — 설정 후 자동 복구
-- **blocked_coverage**: 파서는 있으나 해당 지역 코드 미지원 (예: 인천 개편구)
-- **candidate**: 제공자 계약 미확정 — 수집 비활성
-- **disabled**: 정책상 비활성 (Naver, YouTube 등)
-
-### 수집 실행
-
-- **자동**: JS Engine 시작 시 활성화 확인 → 승인하면 만기 provider만 KST 예산 내에서 수집
-- **수동**: Home 또는 Region Hub의 `지금 수집` 버튼 — 만기 여부와 무관하게 즉시 1회
-- **수집 결과**: `SYSTEM/CACHE/region-intelligence/providers/{provider_id}/` 아래 generation 디렉토리에 raw·normalized·snapshot 저장
-
-### 캐시 저장 위치 규칙 (iCloud 안전)
-
-- 목적: `SYSTEM/CACHE` 팽창으로 iCloud 할당량이 막히면 동기화가 정지되고, 모바일 Obsidian이 새 스크립트를 못 받아 `Workout resource not found`가 난다.
-- 원칙: 메타데이터와 승인용 JSON은 vault 안에 두고, 큰 raw payload만 offload root로 보낸다.
-- region-metrics raw payload: `~/ProdigyCache/region-metrics-raw/<regionKey>/<snapshotId>/raw/`
-- region-transit raw payload: `~/ProdigyCache/region-transit-raw/seoul-metro/`
-- `SYSTEM/SCRIPTS/region-cache-root.js`가 이 분리를 강제하며, `PRODIGY_CACHE_ROOT`는 offload root를 덮어쓰는 절대 경로만 허용한다.
-- 경고: `snapshot.json`, `hashes.json`와 `SYSTEM/CACHE/{auction-day,region-approvals,region-runtime,region-startup-activation}`, `SYSTEM/CACHE/region-transit/raw/{busan-metro,incheon-metro,kric,national-rail}`는 vault 밖으로 옮기지 않는다.
-
-### 승인 및 적용
-
-수집 결과는 자동으로 Region Object를 수정하지 않는다. 적용 절차:
-
-1. 수집 완료 시 `SYSTEM/CACHE/region-approvals/envelopes/{nonce}.json`에 불변 envelope 생성 (TTL 30분)
-2. Region 수집 inbox에서 변경 내용 확인
-3. 표시된 명령을 복사하여 터미널에서 실행:
-   ```
-   node SYSTEM/SCRIPTS/region-approved-apply.js --envelope SYSTEM/CACHE/region-approvals/envelopes/{nonce}.json --nonce {nonce} --execute
-   ```
-4. Bridge가 기존 domain writer(metrics/research/transit/land_price)에 `--execute`로 위임
-5. 적용 완료 시 receipt 기록, 대상 잠금 해제
-
-**주의**: UI는 명령을 실행하지 않는다. 반드시 사용자가 복사하여 터미널에서 실행한다.
-
-### Region 팝업
-
-Auction 카드의 "지역 정보" 버튼 또는 Region Hub에서 열린다. 7개 탭(핵심·변화·실거래·공급·일자리·교통·생활·지식·논지·임장)과 4개 독립 신뢰도 배지(최신성·검증·출처·스키마)를 표시한다. 팝업은 읽기 전용이며 Object를 수정하지 않는다.
-
-### 문제 해결
-
-- 수집이 실행되지 않으면: Prodigy Doctor에서 플러그인·키 상태 확인
-- envelope 만료 시: 재수집하면 새 envelope 생성
-- `blocked_runtime` 잠금: 대상 파일이 preimage도 postimage도 아닌 경우 — 수동 확인 필요
